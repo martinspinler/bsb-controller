@@ -1,6 +1,7 @@
 import time
 import threading
 import json
+import logging
 from typing import Callable, Any
 
 import paho.mqtt.client as mqtt_client
@@ -9,6 +10,9 @@ from .. import Bsb
 from ..telegram import Telegram, Command
 from .templates import Template
 from . import messages
+
+
+logger = logging.getLogger("BSB")
 
 
 class MqttBsbClient(threading.Thread):
@@ -61,7 +65,11 @@ class MqttBsbClient(threading.Thread):
 
         self.setup_mqtt_ha_discovery()
         for name in self.items.keys():
-            self._bsb.get_value(name)
+            try:
+                self._bsb.get_value(name)
+            except Exception as e:
+                # An exception in callback would stop the MQTT thread
+                logger.warning(f"Can't get {name}: {e}")
 
     def _on_message(self, client: mqtt_client.Client, userdata: Any, msg: mqtt_client.MQTTMessage) -> None:
         topic = msg.topic
@@ -77,7 +85,10 @@ class MqttBsbClient(threading.Thread):
                 except Exception:
                     pass
 
-                self._bsb.set_value(request, val)
+                try:
+                    self._bsb.set_value(request, val)
+                except Exception as e:
+                    logger.warning(f"Can't set {request} to {val}: {e}")
 
     def _bsb_callback(self, request: str, value: Any) -> None:
         if request in self._enabled_topics:

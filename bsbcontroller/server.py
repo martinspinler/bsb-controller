@@ -32,7 +32,10 @@ corrections = {
 
 
 def bsb_onetime_init(bsb: Bsb) -> None:
-    bsb.set_value("datetime", datetime.datetime.now())
+    try:
+        bsb.set_value("datetime", datetime.datetime.now())
+    except Exception as e:
+        logger.warning(f"Can't set datetime: {e}")
 
     #bsb.set_value("hc2_enabled", False)
     #bsb.set_value("hot_water_push", True)

@@ -17,7 +17,18 @@ logger = logging.getLogger("BSB")
 #logging.basicConfig(level=logging.INFO)
 
 
+class BsbError(Exception):
+    """ Communication failed, the request can be repeated """
+
+
+class BsbRefusedError(BsbError):
+    """ The device refused the request (NAK / ERR), there is no point in repeating """
+
+
 class Bsb():
+    REPLY_TIMEOUT = 2
+    RETRY_INTERVAL = 60 # for failed one-time requests
+
     def __init__(self, port: str):
         self.callbacks: list[Callable[[str, Any], None]] = []
         self.loggers: list[Callable[[Telegram], None]] = []
@@ -46,6 +57,8 @@ class Bsb():
         q: queue.Queue[Any] = queue.Queue()
         self._requests.append((msg, None, False, kwargs, q))
         val = q.get()
+        if isinstance(val, Exception):
+            raise val
         return val
 
     def set_value(self, req: str, value: Any, cmd: Command = Command.SET, src: int = Telegram.DEF_SRC) -> None:
@@ -123,60 +136,54 @@ class Bsb():
 
         return telegram
 
+    def _wait_reply(self, request: Telegram, commands: list[Command]) -> Telegram:
+        deadline = time.monotonic() + self.REPLY_TIMEOUT
+        while time.monotonic() < deadline:
+            reply = self._get_telegram()
+            if reply is None:
+                time.sleep(0.02)
+                continue
+
+            if reply.param != request.param or reply.src != request.dst:
+                continue
+
+            # The answer for QIN can be broadcasted
+            if reply.dst != request.src and reply.cmd != Command.INF:
+                continue
+
+            if reply.cmd in [Command.NAK, Command.ERR]:
+                raise BsbRefusedError(f"request refused: {reply}")
+            if reply.cmd in commands:
+                return reply
+        raise BsbError(f"reply timeout: {request}")
+
     def _get_value(self, msg: Message, src: int = Telegram.DEF_SRC) -> Any:
         get = Telegram(msg, src=src)
         if not self._send_telegram(get):
-            logger.warn(f"get_value: Can't send telegram: {get}")
-            raise Exception
+            raise BsbError(f"can't send telegram: {get}")
 
-        timeout = 0
-        ret = self._get_telegram()
-        while ret is None or ret.msg.param != get.msg.param:
-            ret = self._get_telegram()
-            time.sleep(0.1)
-            timeout += 1
-            if timeout >= 10:
-                logger.error(f"get_value: timeout: {get}")
-                raise Exception
+        commands = [Command.ANS]
+        if get.cmd == Command.QIN:
+            commands.append(Command.INF)
+        return self._wait_reply(get, commands).value
 
-        return ret.value
-
-    def _set_value(self, msg: Message, value: Any, cmd: Command = Command.SET, src: int = Telegram.DEF_SRC) -> bool:
+    def _set_value(self, msg: Message, value: Any, cmd: Command = Command.SET, src: int = Telegram.DEF_SRC) -> None:
         telegram = Telegram(msg, cmd=cmd, src=src)
         if not telegram.set_value(value):
-            return False
+            raise ValueError(f"invalid value for {msg.name}: {value!r}")
 
-        ret = self._send_telegram(telegram)
-        if not ret:
-            return False
+        if not self._send_telegram(telegram):
+            raise BsbError(f"can't send telegram: {telegram}")
 
-        if telegram.cmd == Command.INF:
-            return True
-
-        timeout = 0
-        t = self._get_telegram()
-        while (t is None or t.msg.param != msg.param) and timeout < 10:
-            if t:
-                logger.info(f"set_value: another telegram received: {t}")
-            # TODO: Timeout
-            t = self._get_telegram()
-            time.sleep(0.1)
-            timeout += 1
-        if timeout == 10:
-            logger.error(f"set_value: timeout: {t}")
-        return True
+        if telegram.cmd != Command.INF:
+            self._wait_reply(telegram, [Command.ACK])
 
     def _handle_requests(self) -> bool:
         if not self._requests:
             return False
 
         while self._requests:
-            try:
-                msg, value, do_set, kwargs, q = self._requests.pop()
-            except Exception as e:
-                logger.warn("handle request GET: " + str(e))
-                logger.warn(traceback.format_exc())
-                continue
+            msg, value, do_set, kwargs, q = self._requests.pop(0)
 
             try:
                 if do_set:
@@ -184,19 +191,22 @@ class Bsb():
                 else:
                     value = self._get_value(msg, **kwargs)
             except Exception as e:
-                q.put(Exception(e))
-                raise e
-            else:
-                q.put(value)
+                logger.warning(f"{'set' if do_set else 'get'} {msg.name}: {e}")
+                q.put(e)
+                if not do_set and isinstance(e, BsbRefusedError):
+                    self._publish_unavailable(msg)
+                continue
 
-            try:
-                for cb in self.callbacks:
-                    self._tpe.submit(cb, msg.name, value)
-            except Exception as e:
-                logger.warn("handle request: " + str(e))
-                logger.warn(traceback.format_exc())
+            q.put(value)
+            for cb in self.callbacks:
+                self._tpe.submit(cb, msg.name, value)
 
         return True
+
+    def _publish_unavailable(self, msg: Message) -> None:
+        # The device doesn't provide the value now (e.g. setpoint in protection mode), forget the old one
+        for cb in self.callbacks:
+            self._tpe.submit(cb, msg.name, None)
 
     def _refresh(self) -> None:
         requests = self._mon_requests
@@ -211,8 +221,11 @@ class Bsb():
                 try:
                     val = self._get_value(msg)
                 except Exception as e:
-                    logger.warn("refresh - get_value: " + str(e))
-                    logger.warn(traceback.format_exc())
+                    logger.warning(f"refresh {msg.name}: {e}")
+                    if isinstance(e, BsbRefusedError):
+                        self._publish_unavailable(msg)
+                    elif interval is None:
+                        self._mon_refresh[msg] = time.time() + self.RETRY_INTERVAL
                 else:
                     for cb in self.callbacks:
                         self._tpe.submit(cb, msg.name, val)

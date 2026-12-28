@@ -27,16 +27,19 @@ class MyBaseHTTPRequestHandler(BaseHTTPRequestHandler):
 
 
 class HttpLogHandler(MyBaseHTTPRequestHandler):
-    def _set_headers(self) -> None:
-        self.send_response(200)
+    def _set_headers(self, status: int = 200) -> None:
+        self.send_response(status)
         self.send_header('Content-type', 'application/json; charset=utf-8')
         self.end_headers()
 
     def do_HEAD(self) -> None:
         self._set_headers()
 
+    def _send_error(self, e: Exception) -> None:
+        self._set_headers(400 if isinstance(e, (KeyError, ValueError)) else 502)
+        self.wfile.write(json.dumps({"error": f"{type(e).__name__}: {e}"}, indent=4).encode('utf8'))
+
     def do_GET(self) -> None:
-        self._set_headers()
         url = urllib.parse.urlparse(self.path)
         query = urllib.parse.parse_qs(url.query)
         logs = self.server.logger.logs
@@ -46,7 +49,12 @@ class HttpLogHandler(MyBaseHTTPRequestHandler):
         qset = query.get("set")
         qval = query.get("val")
         if qget is not None:
-            val = bsb.get_value(qget[0])
+            try:
+                val = bsb.get_value(qget[0])
+            except Exception as e:
+                self._send_error(e)
+                return
+            self._set_headers()
             self.wfile.write(json.dumps(val, indent=4, default=str).encode('utf8'))
             return
         elif qset is not None and qval is not None:
@@ -57,7 +65,12 @@ class HttpLogHandler(MyBaseHTTPRequestHandler):
                     val = json.loads(qval[0].lower())
                 except Exception:
                     val = qval[0]
-            bsb.set_value(qset[0], val)
+            try:
+                bsb.set_value(qset[0], val)
+            except Exception as e:
+                self._send_error(e)
+                return
+            self._set_headers()
             return
 
         log = query.get("log", logs.keys())
@@ -70,6 +83,7 @@ class HttpLogHandler(MyBaseHTTPRequestHandler):
             ] for lk, lv in logs.items() if lk in log
         }
 
+        self._set_headers()
         try:
             self.wfile.write(json.dumps(val, indent=4).encode('utf8'))
         except IOError:
