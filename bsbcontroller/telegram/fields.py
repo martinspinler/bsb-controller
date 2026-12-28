@@ -171,12 +171,12 @@ class CStatus(Enum):
         0x60: "charging_to_req_temp", # Nabijeni, jmen. zadana teplota
         0x61: "charging_to_reduced_temp",
         0x62: "charged_legionella_temp",
-        0x63: "nabito_jmenovita_teplota", # charged_nominal_temp
+        0x63: "charged_nominal_temp",
         0x64: "charged_reduced_temp",
         0x65: "room_frost_protection",
         0x66: "screed_drying",
         0x67: "limited_boiler_protection",
-        0x68: "omezeno_prednost_hw",
+        0x68: "limited_hotwater_priority",
         0x69: "limited_buffer",
         0x6a: "heating_limited",
         0x6b: "forced_draw_buffer",

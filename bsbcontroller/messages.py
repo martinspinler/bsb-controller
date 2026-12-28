@@ -99,7 +99,7 @@ messages = [
     M(0x053d09a5, FB, f.Enable,     "hc1_pump"),
     M(0x053d0a73, FB, f.CoolingCircuit, "cc1_enabled"), # cooling circuit
     M(0x213d0a88, FB, f.Temp,       "hc1_flow_temp_setpoint_room_stat"), # FIXME
-    M(0x223d0a88, FB, f.Temp,       "hc2_zadana_teplota_nabehu_prostoroveho_termostatu"),
+    M(0x223d0a88, FB, f.Temp,       "hc2_flow_temp_setpoint_room_stat"),
     *[M(0x053d0a8c + i, NN, f.Schedule, "hc1_time_prog_{0}".format(i2d[i])) for i in range(7)],
     *[M(0x053d0aa0 + i, NN, f.Schedule, "hot_water_time_prog_{0}".format(i2d[i])) for i in range(7)],
     M(0x093d0dfd, FB, f.BurnerPhase,"burner_current_phase"),

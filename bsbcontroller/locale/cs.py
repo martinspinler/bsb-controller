@@ -80,7 +80,7 @@ message_text = {
     "hc2_rampup_max_temp": "Maximální žádaná teplota náběhu TO2",
     "hc2_rampup_min_temp": "Minimální žádaná teplota náběhu TO2",
     "hc1_flow_temp_setpoint_room_stat": "Žádaná teplota náběhu TO1 pro prostorový termostat",
-    "hc2_zadana_teplota_nabehu_prostoroveho_termostatu": "Žádaná teplota náběhu TO2 pro prostorový termostat",
+    "hc2_flow_temp_setpoint_room_stat": "Žádaná teplota náběhu TO2 pro prostorový termostat",
     "hc1_pump": "Čerpadlo TO1",
     "hc1_continuous_pump_operation": "Trvalý chod čerpadla TO1",
 
