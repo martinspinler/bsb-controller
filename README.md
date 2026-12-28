@@ -81,8 +81,8 @@ These binary sensors are composed from the status, which the boiler broadcasts o
 - `heating_for_hc`: the burner is running for heating circuits
 - `heating_for_dhw`: the burner is running for hot water
 
-Note that `hc1_mode` / `hc2_mode` is a mode of the circuit: `heat_comfort` doesn't mean that the burner is running.
-The same applies to `HC` in `hc_boiler_status`: the burner is off before ignition and in pauses at partial load.
+Note that `hc1_state` / `hc2_state` is a mode of the circuit: `heat_comfort` doesn't mean that the burner is running.
+The same applies to `HC` in `boiler_status_info`: the burner is off before ignition and in pauses at partial load.
 
 ## Localized names
 
@@ -95,8 +95,8 @@ The debug web server is enabled by default (runs on port 8008).
 
 HTTP GET request with empty query string outputs last messages in JSON.
 The list of all items is available at `http://bsb-host:8008/list`.
-HTTP GET request with the `get` query string reads one item over BSB and print current value. For example: `http://bsb-host:8008/?get=hc1_mode`
-HTTP GET request with the `set` query string writes value of item over BSB. For example: `http://bsb-host:8008/?set=room1_temp_req&val=20.5`
+HTTP GET request with the `get` query string reads one item over BSB and print current value. For example: `http://bsb-host:8008/?get=hc1_state`
+HTTP GET request with the `set` query string writes value of item over BSB. For example: `http://bsb-host:8008/?set=room1_setpoint&val=20.5`
 
 ## License
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

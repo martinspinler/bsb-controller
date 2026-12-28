@@ -19,23 +19,23 @@ from .helpers import decode
     ("af", "release HC"),
 ])
 def test_boiler_status(code: str, expected: str) -> None:
-    assert decode("hc_boiler_status", f"00 {code}") == expected
+    assert decode("boiler_status_info", f"00 {code}") == expected
 
 
 def test_circuit_status() -> None:
-    assert decode("hc1_mode", "00 72") == "heat_comfort"
-    assert decode("hc1_mode", "00 76") == "summer_operation"
+    assert decode("hc1_state", "00 72") == "heat_comfort"
+    assert decode("hc1_state", "00 76") == "summer_operation"
 
 
 def test_unknown_code_is_visible() -> None:
-    assert decode("hc1_mode", "00 ff") == "unknown_0xff"
+    assert decode("hc1_state", "00 ff") == "unknown_0xff"
 
 
 def test_burner_phase_has_own_codes() -> None:
     assert decode("burner_current_phase", "00 04") == "STY"
     assert decode("burner_current_phase", "00 05") == "phase_5"
     assert decode("burner_current_phase", "00 10") == "modulation"
-    assert decode("hc_boiler_status", "00 10") == "released_partial_load"
+    assert decode("boiler_status_info", "00 10") == "released_partial_load"
 
 
 def test_sitherm() -> None:

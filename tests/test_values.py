@@ -38,7 +38,7 @@ def test_value(name: str, payload: str, expected: Any) -> None:
 @pytest.mark.parametrize("flag", ["01", "05"])
 def test_null(flag: str) -> None:
     assert decode("boiler_temp", f"{flag} 00 00") is None
-    assert decode("hc1_mode", f"{flag} 72") is None
+    assert decode("hc1_state", f"{flag} 72") is None
 
 
 def test_summer_time() -> None:
@@ -65,7 +65,7 @@ def test_corrupted_telegram() -> None:
 
 
 @pytest.mark.parametrize("name, param", [
-    ("room2_temp_req", 0x2e3d1125),
+    ("room2_setpoint", 0x2e3d1125),
     ("hc2_status_qa", 0x2e3d0211),
 ])
 def test_ids_of_other_circuits(name: str, param: int) -> None:

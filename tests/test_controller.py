@@ -54,10 +54,10 @@ def published(bsb: Bsb) -> list[tuple[str, Any]]:
 
 
 def test_set(bsb: Bsb) -> None:
-    q = request(bsb, "room1_temp_req", 21)
+    q = request(bsb, "room1_setpoint", 21)
     bsb._handle_requests()
     assert q.get_nowait() == 21
-    assert ("room1_temp_req", 21) in published(bsb)
+    assert ("room1_setpoint", 21) in published(bsb)
 
 
 def test_set_invalid_value(bsb: Bsb) -> None:
@@ -75,7 +75,7 @@ def test_set_invalid_value(bsb: Bsb) -> None:
 ])
 def test_set_not_confirmed(bsb: Bsb, cmd: Command | None, error: type[Exception]) -> None:
     bsb._drv.reply = lambda t: [reply(t, cmd, b"\x07")] if cmd else [] # type: ignore
-    q = request(bsb, "room1_temp_req", 21)
+    q = request(bsb, "room1_setpoint", 21)
     bsb._handle_requests()
     assert isinstance(q.get_nowait(), error)
     assert published(bsb) == []
@@ -83,14 +83,14 @@ def test_set_not_confirmed(bsb: Bsb, cmd: Command | None, error: type[Exception]
 
 def test_requests_keep_order(bsb: Bsb) -> None:
     for value in [19, 20, 21, 22]:
-        request(bsb, "room1_temp_req", value)
+        request(bsb, "room1_setpoint", value)
     bsb._handle_requests()
     assert [t.value for t in bsb._drv.sent] == [19, 20, 21, 22] # type: ignore
 
 
 def test_failed_request_does_not_block_others(bsb: Bsb) -> None:
     request(bsb, "hc1_operating_mode", "nonsense")
-    q = request(bsb, "room1_temp_req", 21)
+    q = request(bsb, "room1_setpoint", 21)
     bsb._handle_requests()
     assert q.get_nowait() == 21
 
@@ -152,7 +152,7 @@ def test_public_api_raises() -> None:
 def test_refused_get_clears_value(bsb: Bsb) -> None:
     """ Boiler refuses to read the setpoint when the circuit is in protection mode """
     bsb._drv.reply = lambda t: [reply(t, Command.ERR, b"\x06")] # type: ignore
-    q = request(bsb, "room1_temp_req", do_set=False)
+    q = request(bsb, "room1_setpoint", do_set=False)
     bsb._handle_requests()
     assert isinstance(q.get_nowait(), BsbRefusedError)
-    assert published(bsb) == [("room1_temp_req", None)]
+    assert published(bsb) == [("room1_setpoint", None)]

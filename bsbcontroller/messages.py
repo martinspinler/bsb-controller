@@ -42,8 +42,8 @@ messages = [
     M(0x053d0213, NN, f.StatB,      "status_burner"), # Request from T1
     M(0x3d2d0215, LI, f.Temp,       "room1_temp_status"), # This is for INF T->K
     M(0x3e2e0215, LI, f.Temp,       "room2_temp_status"),
-    M(0x05000219, NN, f.StatHW,     "status_hw"),
-    M(0x053d0219, NN, f.StatHW,     "status_hw_qa"), # Request from T1
+    M(0x05000219, NN, f.StatHW,     "panel_info"),
+    M(0x053d0219, NN, f.StatHW,     "panel_info_qa"), # Request from T1
     M(0x053d0236, FB, f.OnOff,      "standby"),
     *HC(0x053d04c0, FB, f.Enable,       "hc{hc}_enabled"),
     M(0x0d3d0519, FB, f.Temp,       "boiler_temp"),
@@ -51,7 +51,7 @@ messages = [
     M(0x053d051d, FB, f.Temp,       "flue_temp"),
     *HC(0x2d3d051e, FB, f.Temp,         "room{hc}_temp"),
     M(0x053d0521, FB, f.Temp,       "outer_temp"),
-    M(0x313d052f, FB, f.Temp,       "boiler_water_temp"),
+    M(0x313d052f, FB, f.Temp,       "hot_water_temp"),
     M(0x053d056f, FB, f.Temp,       "outer_temp_min"),
     M(0x053d056e, FB, f.Temp,       "outer_temp_max"),
     M(0x313d0571, FB, f.HWaterMode, "hot_water_operating_mode"),
@@ -60,36 +60,36 @@ messages = [
     *HC(0x2d3d058e, FB, f.Temp,         "room{hc}_req_comfort_temp"),
     *HC(0x2d3d0590, FB, f.Temp,         "room{hc}_req_reduced_temp"),
     *HC(0x2d3d0592, FB, f.Temp,         "hc{hc}_temp_antifreeze"),
-    *HC(0x2d3d0593, FB, f.Temp,         "room{hc}_requested_temp"),
+    *HC(0x2d3d0593, FB, f.Temp,         "room{hc}_setpoint_current"),
     *HC(0x2d3d05a5, FB, f.Temp,         "hc{hc}_temp_comfort_max"),
     *HC(0x2d3d05f6, FB, f.Float50,      "hc{hc}_curve_steep"),
-    *HC(0x2d3d0603, FB, f.Int8,         "hc{hc}_room_influence_ptc"),
+    *HC(0x2d3d0603, FB, f.Int8,         "hc{hc}_room_influence_pct"),
     *HC(0x2d3d060b, FB, f.Enable,       "hc{hc}_curve_adaptation"),
     *HC(0x2d3d0610, FB, f.Temp,         "hc{hc}_curve_offset"),
     *HC(0x2d3d0614, FB, f.Temp,         "hc{hc}_room_temp_limitation"),
     *HC(0x213d17bb, FB, f.Float16,      "hc{hc}_heat_request_delay"), # seconds
-    *HC(0x213d0662, FB, f.Temp,         "hc{hc}_rampup_max_temp"),
-    *HC(0x213d0663, FB, f.Temp,         "hc{hc}_rampup_min_temp"),
+    *HC(0x213d0662, FB, f.Temp,         "hc{hc}_flow_max_temp"),
+    *HC(0x213d0663, FB, f.Temp,         "hc{hc}_flow_min_temp"),
     M(0x313d06b9, FB, f.Temp,       "req_hot_water_nominal_temp"),
     M(0x313d06ba, FB, f.Temp,       "req_hot_water_reduced_temp"),
     M(0x053d06e8, NN, None,         "phone_number"), # 30 30 30 30 30 30 31 31 30 30 30 00 00 00 00 00
     M(0x313d074b, FB, f.Temp,       "req_hot_water_temp"),
     M(0x313d0759, FB, f.Legionella, "legionella_function"),
-    M(0x053d07a1, FB, f.CStatus,    "hot_water_status_info"),
-    M(0x053d07a2, FB, f.CStatus,    "hot_water_state"), # Information menu
-    M(0x053d07a3, FB, f.CStatus,    "hc1_mode"), # 8000 # State menu: state central heating
+    M(0x053d07a1, FB, f.CStatus,    "hot_water_state"),
+    M(0x053d07a2, FB, f.CStatus,    "hot_water_status_info"), # Information menu
+    M(0x053d07a3, FB, f.CStatus,    "hc1_state"), # 8000 # State menu: state central heating
     M(0x053d07a4, FB, f.CStatus,    "hc1_state_central_heating"), # Information menu
-    M(0x053d07a5, FB, f.CStatus,    "hc2_mode"), # 8001 # state central heating
+    M(0x053d07a5, FB, f.CStatus,    "hc2_state"), # 8001 # state central heating
     M(0x053d07a6, FB, f.CStatus,    "hc2_state_central_heating"), # Information menu
-    M(0x053d07a7, FB, f.CStatus,    "hc3_mode"), # 8002 # state central heating
+    M(0x053d07a7, FB, f.CStatus,    "hc3_state"), # 8002 # state central heating
     M(0x053d07a8, FB, f.CStatus,    "hc3_state_central_heating"), # Information menu
     M(0x053d07a9, FB, f.CStatus,    "boiler_status"), # State menu
-    M(0x053d07aa, FB, f.CStatus,    "hc_boiler_status"), # Information menu
+    M(0x053d07aa, FB, f.CStatus,    "boiler_status_info"), # Information menu
     M(0x053d0805, FB, f.Float10,    "water_pressure"),
     M(0x053d0826, FB, f.Int8,       "pump_modulation_pct"),
     M(0x053d0834, FB, f.Int8,       "burner_modulation_pct"),
     M(0x053d08a5, FB, f.Int32,      "burner_start_count"),
-    M(0x0d3d093b, FB, f.Int32,      "first_stage_op_time"),
+    M(0x0d3d093b, FB, f.Int32,      "burner_op_time"),
     M(0x053d09a3, FB, f.Enable,     "hw_pump"),
     M(0x053d09a5, FB, f.Enable,     "hc1_pump"),
     M(0x053d0a73, FB, f.CoolingCircuit, "cc1_enabled"), # cooling circuit
@@ -104,7 +104,7 @@ messages = [
     M(0x053d0f66, FB, f.CStatus,    "burner_state"),
     M(0x053d0f8e, FB, f.Float10,    "hot_water_flow"), # l/min
     M(0x053d1071, FB, f.Temp,       "primary_temp"), # FIXME
-    *HC(0x2d3d1125, FB, f.Temp,         "room{hc}_temp_req"),
+    *HC(0x2d3d1125, FB, f.Temp,         "room{hc}_setpoint"),
     #M(0x053d1771 |00 00 00 27 75| Switch to RoomThermo 2
     M(0x053d1289, FB, f.Enable,     "hc1_continuous_pump_operation"),
     M(0x053d1a7a, FB, f.Int32,      "gas_consumption_heating"),

@@ -562,7 +562,7 @@ class HCStat(Field):
             HCStat.current_values.get(data[1], f'unknown_0x{data[1]:02x}'), # Mode applied by schedule
             Plan.dec(data[2:8]),
             # The boiler works for some HC, i.e. not suppressed by hot water charging. The value is common:
-            # it is set also for HC which doesn't heat at all (see hcX_mode for state of the single HC).
+            # it is set also for HC which doesn't heat at all (see hcX_state for state of the single HC).
             # It is not a state of burner: the ignition comes up to minutes later.
             data[8] == 0x02
         )

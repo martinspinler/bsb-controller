@@ -7,25 +7,25 @@ requests:
   - outer_temp: 600
   - boiler_return_temp: 60
   - flue_temp: 60
-  - boiler_water_temp: 60
+  - hot_water_temp: 60
   - pump_modulation_pct: 60
   - burner_modulation_pct: 60
   - burner_start_count: 300
   - gas_consumption: 300
   - water_pressure: 300
-  - hc_boiler_status: 30
-  - hc1_mode: 60
-  - hc2_mode: 60
-  - room1_temp_req
-  - room2_temp_req
+  - boiler_status_info: 30
+  - hc1_state: 60
+  - hc2_state: 60
+  - room1_setpoint
+  - room2_setpoint
   - hc1_operating_mode
   - hc2_operating_mode
   - hc2_enabled
   - hot_water_push
-  - hc1_rampup_max_temp
-  - hc2_rampup_max_temp
-  - hc1_rampup_min_temp
-  - hc2_rampup_min_temp
+  - hc1_flow_max_temp
+  - hc2_flow_max_temp
+  - hc1_flow_min_temp
+  - hc2_flow_min_temp
   - room2_req_comfort_temp
   - room2_req_reduced_temp
 
@@ -35,11 +35,11 @@ mqtt:
     port: 1883
 
   allow_set:
-    - room1_temp_req
-    - hc1_rampup_max_temp
-    - hc2_rampup_max_temp
-    - hc1_rampup_min_temp
-    - hc2_rampup_min_temp
+    - room1_setpoint
+    - hc1_flow_max_temp
+    - hc2_flow_max_temp
+    - hc1_flow_min_temp
+    - hc2_flow_min_temp
     - hc1_operating_mode
     - hc2_operating_mode
     - hc2_enabled
@@ -47,4 +47,14 @@ mqtt:
 
   rename:
     outer_temp: outside_temperature
-    hc_boiler_status: boiler_heating_status
+    boiler_status_info: boiler_heating_status
+    # Previous names of messages, keeps the existing entities in Home Assistant
+    hc1_state: hc1_mode
+    hc2_state: hc2_mode
+    room1_setpoint: room1_temp_req
+    room2_setpoint: room2_temp_req
+    hot_water_temp: boiler_water_temp
+    hc1_flow_max_temp: hc1_rampup_max_temp
+    hc2_flow_max_temp: hc2_rampup_max_temp
+    hc1_flow_min_temp: hc1_rampup_min_temp
+    hc2_flow_min_temp: hc2_rampup_min_temp

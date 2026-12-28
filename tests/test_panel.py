@@ -51,7 +51,7 @@ def test_heating_circuit_presence_button(code: str, expected: str) -> None:
 
 
 def test_dhw_info() -> None:
-    value = decode("status_hw", "01 25 00 0a 20 27 60 87 ff ff 00 00", INF)
+    value = decode("panel_info", "01 25 00 0a 20 27 60 87 ff ff 00 00", INF)
     assert value.outdoor_temp == pytest.approx(4.6, abs=0.05)
     assert value.water_pressure == 1.0
     assert str(value.plan).strip() == "05:20-06:30 16:00-22:30"

@@ -73,8 +73,8 @@ def bsb_onetime_init(bsb: Bsb) -> None:
 
 class MyBsbHandler():
     react = {
-        "hc1_status": "room1_temp_req",
-        "hc2_status": "room2_temp_req",
+        "hc1_status": "room1_setpoint",
+        "hc2_status": "room2_setpoint",
     }
     ignored = [
         Command.QUR,
