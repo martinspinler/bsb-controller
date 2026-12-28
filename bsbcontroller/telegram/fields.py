@@ -336,6 +336,10 @@ class Float10(Fixed):
     divisor = 10
 
 
+class Float16(Fixed):
+    divisor = 16
+
+
 class Float50(Fixed):
     divisor = 50
 

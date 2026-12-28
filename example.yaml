@@ -24,6 +24,8 @@ requests:
   - hot_water_push
   - hc1_rampup_max_temp
   - hc2_rampup_max_temp
+  - hc1_rampup_min_temp
+  - hc2_rampup_min_temp
   - room2_req_comfort_temp
   - room2_req_reduced_temp
 
@@ -35,6 +37,9 @@ mqtt:
   allow_set:
     - room1_temp_req
     - hc1_rampup_max_temp
+    - hc2_rampup_max_temp
+    - hc1_rampup_min_temp
+    - hc2_rampup_min_temp
     - hc1_operating_mode
     - hc2_operating_mode
     - hc2_enabled

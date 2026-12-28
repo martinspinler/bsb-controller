@@ -8,7 +8,33 @@ _days = {
     "sun": "neděle",
 }
 
+# Messages available for all heating circuits
+_hc_messages = {
+    "hc{hc}_status": "Stav TO{hc} pro panel",
+    "hc{hc}_status_qa": "Stav TO{hc} pro panel (dotaz)",
+    "hc{hc}_enabled": "Topný okruh {hc}",
+    "room{hc}_temp": "Teplota prostoru {hc}",
+    "hc{hc}_operating_mode": "Druh provozu TO{hc}",
+    "room{hc}_req_comfort_temp": "Komfortní teplota TO{hc}",
+    "room{hc}_req_reduced_temp": "Útlumová teplota TO{hc}",
+    "hc{hc}_temp_antifreeze": "Protimrazová teplota TO{hc}",
+    "room{hc}_requested_temp": "Aktuální žádaná teplota prostoru {hc}",
+    "room{hc}_temp_req": "Nastavení žádané teploty prostoru {hc}",
+    "hc{hc}_temp_comfort_max": "Maximální komfortní teplota TO{hc}",
+    "hc{hc}_curve_steep": "Strmost topné křivky TO{hc}",
+    "hc{hc}_curve_offset": "Posun topné křivky TO{hc}",
+    "hc{hc}_curve_adaptation": "Adaptace topné křivky TO{hc}",
+    "hc{hc}_room_influence_ptc": "Vliv prostoru TO{hc}",
+    "hc{hc}_room_temp_limitation": "Omezení teploty prostoru TO{hc}",
+    "hc{hc}_heat_request_delay": "Zpoždění požadavku na teplo TO{hc} (s)",
+    "hc{hc}_rampup_max_temp": "Maximální žádaná teplota náběhu TO{hc}",
+    "hc{hc}_rampup_min_temp": "Minimální žádaná teplota náběhu TO{hc}",
+    "hc{hc}_flow_temp_setpoint_room_stat": "Žádaná teplota náběhu TO{hc} pro prostorový termostat",
+}
+
 message_text = {
+    **{k.format(hc=i): v.format(hc=i) for k, v in _hc_messages.items() for i in range(1, 4)},
+
     "identify": "Identifikace zařízení",
     "summer_time_begin": "Začátek letního času",
     "summer_time_end": "Konec letního času",
@@ -17,12 +43,6 @@ message_text = {
     "error": "Chyba",
 
     # Status for room units
-    "hc1_status": "Stav TO1 pro panel",
-    "hc2_status": "Stav TO2 pro panel",
-    "hc3_status": "Stav TO3 pro panel",
-    "hc1_status_qa": "Stav TO1 pro panel (dotaz)",
-    "hc2_status_qa": "Stav TO2 pro panel (dotaz)",
-    "hc3_status_qa": "Stav TO3 pro panel (dotaz)",
     "hot_water_status": "Stav TUV pro panel",
     "hot_water_status_qa": "Stav TUV pro panel (dotaz)",
     "status_burner": "Stav hořáku pro panel",
@@ -38,9 +58,6 @@ message_text = {
 
     # Configuration
     "standby": "Pohotovostní režim",
-    "hc1_enabled": "Topný okruh 1",
-    "hc2_enabled": "Topný okruh 2",
-    "hc3_enabled": "Topný okruh 3",
     "cc1_enabled": "Chladicí okruh 1",
     "phone_number": "Telefon na servis",
 
@@ -50,37 +67,11 @@ message_text = {
     "boiler_water_temp": "Teplota TUV",
     "flue_temp": "Teplota spalin",
     "primary_temp": "Teplota primárního výměníku",
-    "room1_temp": "Teplota prostoru 1",
-    "room2_temp": "Teplota prostoru 2",
     "outer_temp": "Venkovní teplota",
     "outer_temp_min": "Minimální venkovní teplota",
     "outer_temp_max": "Maximální venkovní teplota",
 
     # Heating circuits
-    "hc1_operating_mode": "Druh provozu TO1",
-    "hc2_operating_mode": "Druh provozu TO2",
-    "room1_req_comfort_temp": "Komfortní teplota TO1",
-    "room2_req_comfort_temp": "Komfortní teplota TO2",
-    "room1_req_reduced_temp": "Útlumová teplota TO1",
-    "room2_req_reduced_temp": "Útlumová teplota TO2",
-    "room1_requested_temp": "Aktuální žádaná teplota prostoru 1",
-    "room2_setpoint": "Aktuální žádaná teplota prostoru 2",
-    "room1_temp_req": "Dočasná žádaná teplota prostoru 1",
-    "room2_temp_req": "Dočasná žádaná teplota prostoru 2",
-    "hc1_temp_antifreeze": "Protimrazová teplota TO1",
-    "hc1_temp_comfort_max": "Maximální komfortní teplota TO1",
-    "hc1_curve_steep": "Strmost topné křivky TO1",
-    "hc1_curve_offset": "Posun topné křivky TO1",
-    "hc1_curve_adaptation": "Adaptace topné křivky TO1",
-    "hc1_room_influence_ptc": "Vliv prostoru TO1",
-    "hc2_room_influence_ptc": "Vliv prostoru TO2",
-    "hc1_rampup_temp": "Teplota náběhu TO1",
-    "hc1_rampup_max_temp": "Maximální žádaná teplota náběhu TO1",
-    "hc1_rampup_min_temp": "Minimální žádaná teplota náběhu TO1",
-    "hc2_rampup_max_temp": "Maximální žádaná teplota náběhu TO2",
-    "hc2_rampup_min_temp": "Minimální žádaná teplota náběhu TO2",
-    "hc1_flow_temp_setpoint_room_stat": "Žádaná teplota náběhu TO1 pro prostorový termostat",
-    "hc2_flow_temp_setpoint_room_stat": "Žádaná teplota náběhu TO2 pro prostorový termostat",
     "hc1_pump": "Čerpadlo TO1",
     "hc1_continuous_pump_operation": "Trvalý chod čerpadla TO1",
 
@@ -101,6 +92,7 @@ message_text = {
     "hc1_state_central_heating": "Stav TO1 (informace)",
     "hc2_mode": "Stav TO2",
     "hc2_state_central_heating": "Stav TO2 (informace)",
+    "hc3_state_central_heating": "Stav TO3 (informace)",
     "hc3_mode": "Stav TO3",
     "boiler_status": "Stav kotle",
     "hc_boiler_status": "Stav kotle (informace)",

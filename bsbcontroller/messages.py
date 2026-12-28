@@ -1,3 +1,5 @@
+from typing import Optional, Type
+
 from .telegram import Flag, Message as M
 from .telegram import fields as f
 
@@ -10,6 +12,12 @@ LI = Flag.IF | Flag.LB
 QI = Flag.QI
 
 i2d = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+def HC(param: int, flags: Flag, fields: Optional[Type[f.Field]], name: str) -> list[M]:
+    """ Create the message for all heating circuits, param is ID of the 1st one """
+    return [M(param + (i << 24), flags, fields, name.format(hc=i + 1)) for i in range(3)]
+
 
 #   0x10000000 # flag
 #   0x20000000 # writable flag?
@@ -26,12 +34,8 @@ messages = [
     M(0x053d0248, NN, None,         "unknown1"),
     M(0x0500006c, SB, f.Date,       "datetime"),
     M(0x0500006b, NN, f.Error,      "error"),
-    M(0x2d000211, NN, f.HCStat,     "hc1_status"), # This is for INF K->B. For QUR and ANS is used 0x2d3d0211
-    M(0x2e000211, NN, f.HCStat,     "hc2_status"),
-    M(0x2f000211, NN, f.HCStat,     "hc3_status"),
-    M(0x2d3d0211, NN, f.HCStat,     "hc1_status_qa"),
-    M(0x2e3d0211, NN, f.HCStat,     "hc2_status_qa"),
-    M(0x2f3d0211, NN, f.HCStat,     "hc3_status_qa"),
+    *HC(0x2d000211, NN, f.HCStat,       "hc{hc}_status"), # This is for INF K->B. For QUR and ANS is used 0x2d3d0211
+    *HC(0x2d3d0211, NN, f.HCStat,       "hc{hc}_status_qa"),
     M(0x31000212, NN, f.HWater,     "hot_water_status"), # This is for INF. For QUR and ANS is used 0x313d0212
     M(0x313d0212, NN, f.HWater,     "hot_water_status_qa"),
     M(0x05000213, NN, f.StatB,      "status_burner"),
@@ -41,41 +45,31 @@ messages = [
     M(0x05000219, NN, f.StatHW,     "status_hw"),
     M(0x053d0219, NN, f.StatHW,     "status_hw_qa"), # Request from T1
     M(0x053d0236, FB, f.OnOff,      "standby"),
-    M(0x053d04c0, FB, f.Enable,     "hc1_enabled"),
-    M(0x063d04c0, FB, f.Enable,     "hc2_enabled"),
-    M(0x073d04c0, FB, f.Enable,     "hc3_enabled"),
+    *HC(0x053d04c0, FB, f.Enable,       "hc{hc}_enabled"),
     M(0x0d3d0519, FB, f.Temp,       "boiler_temp"),
     M(0x113d051a, FB, f.Temp,       "boiler_return_temp"),
     M(0x053d051d, FB, f.Temp,       "flue_temp"),
-    M(0x2d3d051e, FB, f.Temp,       "room1_temp"),
-    #M(0x2e3e051e, FB, f.Temp,       "room2_temp"),
-    M(0x2e3d051e, FB, f.Temp,       "room2_temp"), # This is readen from T1
+    *HC(0x2d3d051e, FB, f.Temp,         "room{hc}_temp"),
     M(0x053d0521, FB, f.Temp,       "outer_temp"),
     M(0x313d052f, FB, f.Temp,       "boiler_water_temp"),
     M(0x053d056f, FB, f.Temp,       "outer_temp_min"),
     M(0x053d056e, FB, f.Temp,       "outer_temp_max"),
     M(0x313d0571, FB, f.HWaterMode, "hot_water_operating_mode"),
     M(0x313d0573, FB, f.OnOff,      "hot_water_push"),
-    M(0x2d3d0574, FB, f.OpMode,     "hc1_operating_mode"),
-    M(0x2e3d0574, FB, f.OpMode,     "hc2_operating_mode"),
-    M(0x2d3d058e, FB, f.Temp,       "room1_req_comfort_temp"),
-    M(0x2e3d058e, FB, f.Temp,       "room2_req_comfort_temp"),
-    M(0x2d3d0590, FB, f.Temp,       "room1_req_reduced_temp"),
-    M(0x2e3d0590, FB, f.Temp,       "room2_req_reduced_temp"),
-    M(0x2d3d0592, FB, f.Temp,       "hc1_temp_antifreeze"),
-    M(0x2e3d0593, FB, f.Temp,       "room2_setpoint"),
-    M(0x2d3d0593, FB, f.Temp,       "room1_requested_temp"), # room1_setpoint
-    M(0x2d3d05a5, FB, f.Temp,       "hc1_temp_comfort_max"),
-    M(0x2d3d05f6, FB, f.Float50,    "hc1_curve_steep"),
-    M(0x2d3d0603, FB, f.Int8,       "hc1_room_influence_ptc"),
-    M(0x2e3d0603, FB, f.Int8,       "hc2_room_influence_ptc"),
-    M(0x2d3d060b, FB, f.Enable,     "hc1_curve_adaptation"),
-    M(0x2d3d0610, FB, f.Temp,       "hc1_curve_offset"),
-    M(0x3d210662, FB, f.Temp,       "hc1_rampup_temp"),
-    M(0x213d0662, FB, f.Temp,       "hc1_rampup_max_temp"),
-    M(0x213d0663, FB, f.Temp,       "hc1_rampup_min_temp"),
-    M(0x223d0662, FB, f.Temp,       "hc2_rampup_max_temp"),
-    M(0x223d0663, FB, f.Temp,       "hc2_rampup_min_temp"),
+    *HC(0x2d3d0574, FB, f.OpMode,       "hc{hc}_operating_mode"),
+    *HC(0x2d3d058e, FB, f.Temp,         "room{hc}_req_comfort_temp"),
+    *HC(0x2d3d0590, FB, f.Temp,         "room{hc}_req_reduced_temp"),
+    *HC(0x2d3d0592, FB, f.Temp,         "hc{hc}_temp_antifreeze"),
+    *HC(0x2d3d0593, FB, f.Temp,         "room{hc}_requested_temp"),
+    *HC(0x2d3d05a5, FB, f.Temp,         "hc{hc}_temp_comfort_max"),
+    *HC(0x2d3d05f6, FB, f.Float50,      "hc{hc}_curve_steep"),
+    *HC(0x2d3d0603, FB, f.Int8,         "hc{hc}_room_influence_ptc"),
+    *HC(0x2d3d060b, FB, f.Enable,       "hc{hc}_curve_adaptation"),
+    *HC(0x2d3d0610, FB, f.Temp,         "hc{hc}_curve_offset"),
+    *HC(0x2d3d0614, FB, f.Temp,         "hc{hc}_room_temp_limitation"),
+    *HC(0x213d17bb, FB, f.Float16,      "hc{hc}_heat_request_delay"), # seconds
+    *HC(0x213d0662, FB, f.Temp,         "hc{hc}_rampup_max_temp"),
+    *HC(0x213d0663, FB, f.Temp,         "hc{hc}_rampup_min_temp"),
     M(0x313d06b9, FB, f.Temp,       "req_hot_water_nominal_temp"),
     M(0x313d06ba, FB, f.Temp,       "req_hot_water_reduced_temp"),
     M(0x053d06e8, NN, None,         "phone_number"), # 30 30 30 30 30 30 31 31 30 30 30 00 00 00 00 00
@@ -88,6 +82,7 @@ messages = [
     M(0x053d07a5, FB, f.CStatus,    "hc2_mode"), # 8001 # state central heating
     M(0x053d07a6, FB, f.CStatus,    "hc2_state_central_heating"), # Information menu
     M(0x053d07a7, FB, f.CStatus,    "hc3_mode"), # 8002 # state central heating
+    M(0x053d07a8, FB, f.CStatus,    "hc3_state_central_heating"), # Information menu
     M(0x053d07a9, FB, f.CStatus,    "boiler_status"), # State menu
     M(0x053d07aa, FB, f.CStatus,    "hc_boiler_status"), # Information menu
     M(0x053d0805, FB, f.Float10,    "water_pressure"),
@@ -98,8 +93,7 @@ messages = [
     M(0x053d09a3, FB, f.Enable,     "hw_pump"),
     M(0x053d09a5, FB, f.Enable,     "hc1_pump"),
     M(0x053d0a73, FB, f.CoolingCircuit, "cc1_enabled"), # cooling circuit
-    M(0x213d0a88, FB, f.Temp,       "hc1_flow_temp_setpoint_room_stat"), # FIXME
-    M(0x223d0a88, FB, f.Temp,       "hc2_flow_temp_setpoint_room_stat"),
+    *HC(0x213d0a88, FB, f.Temp,         "hc{hc}_flow_temp_setpoint_room_stat"), # FIXME
     *[M(0x053d0a8c + i, NN, f.Schedule, "hc1_time_prog_{0}".format(i2d[i])) for i in range(7)],
     *[M(0x053d0aa0 + i, NN, f.Schedule, "hot_water_time_prog_{0}".format(i2d[i])) for i in range(7)],
     M(0x093d0dfd, FB, f.BurnerPhase,"burner_current_phase"),
@@ -110,8 +104,7 @@ messages = [
     M(0x053d0f66, FB, f.CStatus,    "burner_state"),
     M(0x053d0f8e, FB, f.Float10,    "hot_water_flow"), # l/min
     M(0x053d1071, FB, f.Temp,       "primary_temp"), # FIXME
-    M(0x2d3d1125, FB, f.Temp,       "room1_temp_req"),
-    M(0x2e3d1125, FB, f.Temp,       "room2_temp_req"),
+    *HC(0x2d3d1125, FB, f.Temp,         "room{hc}_temp_req"),
     #M(0x053d1771 |00 00 00 27 75| Switch to RoomThermo 2
     M(0x053d1289, FB, f.Enable,     "hc1_continuous_pump_operation"),
     M(0x053d1a7a, FB, f.Int32,      "gas_consumption_heating"),

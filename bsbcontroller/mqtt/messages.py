@@ -33,4 +33,6 @@ boiler_requests: dict[str, T] = {
     "hot_water_push":           T(tl.base | tl.req | tl.button, component="button"),
     "hc1_rampup_max_temp":      T(tl.temp | tl.req_temp | dict(min=30, max=60, step=2), component="number"),
     "hc2_rampup_max_temp":      T(tl.temp | tl.req_temp | dict(min=30, max=60, step=2), component="number"),
+    "hc1_rampup_min_temp":      T(tl.temp | tl.req_temp | dict(min=30, max=60, step=2), component="number"),
+    "hc2_rampup_min_temp":      T(tl.temp | tl.req_temp | dict(min=30, max=60, step=2), component="number"),
 }

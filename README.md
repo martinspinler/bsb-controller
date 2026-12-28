@@ -94,6 +94,7 @@ and Czech error texts. Topics, IDs and published values aren't affected.
 The debug web server is enabled by default (runs on port 8008).
 
 HTTP GET request with empty query string outputs last messages in JSON.
+The list of all items is available at `http://bsb-host:8008/list`.
 HTTP GET request with the `get` query string reads one item over BSB and print current value. For example: `http://bsb-host:8008/?get=hc1_mode`
 HTTP GET request with the `set` query string writes value of item over BSB. For example: `http://bsb-host:8008/?set=room1_temp_req&val=20.5`
 

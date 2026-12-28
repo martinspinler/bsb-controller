@@ -15,6 +15,8 @@ from .helpers import decode
     ("hc1_curve_steep", "00 00 4b", 1.5),
     ("hc1_curve_offset", "00 ff c0", -1.0),
     ("water_pressure", "00 00 0a", 1.0),
+    ("hc2_room_temp_limitation", "00 00 20", 0.5),
+    ("hc1_heat_request_delay", "00 00 a0", 10.0),
     ("burner_water_pressure", "00 04 4c", 1.1),
     ("burner_ionisation_current", "00 01 f4", 5.0),
     ("fan_modulation_pct", "00 13 88", 50.0),

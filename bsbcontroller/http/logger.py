@@ -10,7 +10,7 @@ import json
 
 from .. import Bsb
 from ..telegram import Telegram, Command
-from ..messages import messages_by_id
+from ..messages import messages_by_id, messages_by_name
 
 
 logger = logging.getLogger("HAC")
@@ -39,8 +39,22 @@ class HttpLogHandler(MyBaseHTTPRequestHandler):
         self._set_headers(400 if isinstance(e, (KeyError, ValueError)) else 502)
         self.wfile.write(json.dumps({"error": f"{type(e).__name__}: {e}"}, indent=4).encode('utf8'))
 
+    def _send_list(self) -> None:
+        rows = "\n".join(f'<li><a href="/?get={name}">{name}</a></li>' for name in messages_by_name)
+        self.send_response(200)
+        self.send_header('Content-type', 'text/html; charset=utf-8')
+        self.end_headers()
+        self.wfile.write(f"<!DOCTYPE html>\n<html><body><ul>\n{rows}\n</ul></body></html>".encode('utf8'))
+
     def do_GET(self) -> None:
         url = urllib.parse.urlparse(self.path)
+        if url.path == "/list":
+            self._send_list()
+            return
+        if url.path != "/":
+            self.send_error(404)
+            return
+
         query = urllib.parse.parse_qs(url.query)
         logs = self.server.logger.logs
         bsb = self.server.logger.bsb
