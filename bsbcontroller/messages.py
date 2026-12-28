@@ -111,7 +111,7 @@ messages = [
     M(0x053d1a7b, FB, f.Int32,      "gas_consumption_hot_water"),
     M(0x053d1a7c, FB, f.Int32,      "gas_consumption"),
     M(0x053d1ac1, FB, f.CStatus,    "sitherm_pro_state"),
-    M(0x053d1ac2, FB, None,         "SithermPro_state"), # data[1] is common status value
+    M(0x053d1ac2, FB, None,         "sitherm_pro_status_info"), # data[1] is common status value
     M(0x053d2feb, FB, f.Int32,      "hc_op_time"),
     M(0x053d2fec, FB, f.Int32,      "hot_water_op_time"),
     M(0x053d3063, FB, f.Float1000,  "burner_water_pressure"), # bar

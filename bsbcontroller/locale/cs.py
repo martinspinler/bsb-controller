@@ -110,7 +110,7 @@ message_text = {
     "fan_rpm": "Otáčky ventilátoru",
     "sitherm_operating_phase": "Provozní fáze Sitherm",
     "sitherm_pro_state": "Stav Sitherm Pro",
-    "SithermPro_state": "Stav Sitherm Pro (informace)",
+    "sitherm_pro_status_info": "Stav Sitherm Pro (informace)",
     "gas_quality": "Naučená kvalita plynu",
     "gas_consumption": "Celková spotřeba plynu",
     "gas_consumption_heating": "Spotřeba plynu pro topení",
