@@ -13,7 +13,7 @@ from ..telegram import Telegram, Command
 from ..messages import messages_by_id, messages_by_name
 
 
-logger = logging.getLogger("HAC")
+logger = logging.getLogger("BSB")
 
 
 class MyHTTPServer(HTTPServer):

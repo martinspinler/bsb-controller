@@ -16,7 +16,7 @@ from .mqtt import MqttBsbClient
 from .utils.ntp import is_clock_synchronized
 
 
-logger = logging.getLogger("HAC")
+logger = logging.getLogger("BSB")
 logging.basicConfig(level=logging.INFO)
 
 client_ip, client_port = "127.0.0.1", 1883
