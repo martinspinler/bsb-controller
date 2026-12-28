@@ -97,9 +97,30 @@ class MqttBsbClient(threading.Thread):
                     pass
 
                 try:
-                    self._bsb.set_value(request, val)
+                    if self._is_change(request, val):
+                        self._bsb.set_value(request, val)
                 except Exception as e:
                     logger.warning(f"Can't set {request} to {val}: {e}")
+
+    def _is_change(self, request: str, value: Any) -> bool:
+        """
+        Compare with the current value in the boiler to avoid useless writes.
+
+        Typical source is an automation synchronizing the value in both directions: each change made on
+        the room unit would be written back. The automation can also round the value to 0.1.
+        """
+        template = self.items.get(request)
+        if template is None or template.component == "button":
+            return True
+
+        try:
+            current = self._bsb.get_value(request)
+        except Exception:
+            return True
+
+        if isinstance(current, float) and isinstance(value, (int, float)) and not isinstance(value, bool):
+            return abs(current - value) > 0.051
+        return bool(current != value)
 
     def _bsb_callback(self, request: str, value: Any) -> None:
         if request in self._enabled_topics:

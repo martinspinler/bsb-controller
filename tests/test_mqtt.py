@@ -82,3 +82,31 @@ def test_locale(client: Any) -> None:
         assert config()["uniq_id"] == "outside"
     finally:
         set_locale(None)
+
+
+@pytest.mark.parametrize("topic, current, payload, written", [
+    ("living_room", 20.0, b"20.0", False),
+    ("living_room", 20.6875, b"20.7", False),
+    ("living_room", 20.0, b"20.5", True),
+    ("living_room", 20.0, b"20.1", True),
+    ("living_room", None, b"20.0", True),
+    ("hc2_enabled", True, b"true", False),
+    ("hc2_enabled", False, b"true", True),
+])
+def test_set_only_changes(client: Any, topic: str, current: Any, payload: bytes, written: bool) -> None:
+    client._bsb.get_value.return_value = current
+    receive(client, f"home/boiler/{topic}/set", payload)
+    assert client._bsb.set_value.called == written
+
+
+def test_set_when_current_value_is_not_available(client: Any) -> None:
+    client._bsb.get_value.side_effect = Exception
+    receive(client, "home/boiler/living_room/set", b"20.0")
+    client._bsb.set_value.assert_called_once()
+
+
+def test_button_is_always_written(client: Any) -> None:
+    client.enabled_requests.append("hot_water_push")
+    client._bsb.get_value.return_value = True
+    receive(client, "home/boiler/hot_water_push/set", b"true")
+    client._bsb.set_value.assert_called_once_with("hot_water_push", True)
