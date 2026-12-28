@@ -84,6 +84,9 @@ These binary sensors are composed from the status, which the boiler broadcasts o
 Note that `hc1_state` / `hc2_state` is a mode of the circuit: `heat_comfort` doesn't mean that the burner is running.
 The same applies to `HC` in `boiler_status_info`: the burner is off before ignition and in pauses at partial load.
 
+Values listed in `requests` which are related to the changed state (temperatures, modulation, status of circuits, ...)
+are read again shortly after the change, without waiting for their refresh interval.
+
 ## Localized names
 
 All texts are in English by default. Set `locale: cs` in the config to use Czech names of entities in Home Assistant

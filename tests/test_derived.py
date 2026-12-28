@@ -1,4 +1,5 @@
-from bsbcontroller.derived import DerivedState
+from bsbcontroller.messages import messages_by_name
+from bsbcontroller.derived import DerivedState, _related
 from bsbcontroller.telegram import Command
 
 from .helpers import receive
@@ -52,3 +53,28 @@ def test_initial_requests() -> None:
     s.update(receive("status_burner", "04 00 00 5b"))
     s.update(receive("hot_water_status_qa", "01 00 45"))
     assert active(s) == {"burner_on", "heating_for_hc"}
+
+
+def test_outdated_messages() -> None:
+    s = DerivedState()
+    feed(s, "hot_water_status", "01 00 45")
+    feed(s, "status_burner", "00 00 00 59")
+    assert s.take_outdated() == set() # Only the first known values
+
+    feed(s, "status_burner", "00 00 00 5b") # Request for HC
+    outdated = s.take_outdated()
+    assert "hc2_state" in outdated and "burner_modulation_pct" not in outdated
+    assert s.take_outdated() == set()
+
+    feed(s, "status_burner", "04 00 00 5b")
+    assert {"burner_modulation_pct", "boiler_temp"} <= s.take_outdated()
+    feed(s, "status_burner", "14 00 00 5b") # Only higher power
+    feed(s, "status_burner", "14 00 00 5b")
+    assert s.take_outdated() == set()
+
+    feed(s, "hot_water_status", "01 01 4d")
+    assert "hot_water_temp" in s.take_outdated()
+
+
+def test_outdated_messages_exist() -> None:
+    assert {name for related in _related.values() for name in related} <= set(messages_by_name)

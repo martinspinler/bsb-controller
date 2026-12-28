@@ -29,6 +29,7 @@ class BsbRefusedError(BsbError):
 class Bsb():
     REPLY_TIMEOUT = 2
     RETRY_INTERVAL = 60 # for failed one-time requests
+    RELATED_DELAY = 2 # the boiler needs some time to update values after change of the state
 
     def __init__(self, port: str):
         self.callbacks: list[Callable[[str, Any], None]] = []
@@ -106,6 +107,7 @@ class Bsb():
         for name, value in self.derived.update(telegram).items():
             for cb_d in self.callbacks:
                 self._tpe.submit(cb_d, name, value)
+        self._schedule_related(self.derived.take_outdated())
 
         for cb_l in self.loggers:
             self._tpe.submit(cb_l, telegram)
@@ -213,6 +215,15 @@ class Bsb():
         # The device doesn't provide the value now (e.g. setpoint in protection mode), forget the old one
         for cb in self.callbacks:
             self._tpe.submit(cb, msg.name, None)
+
+    def _schedule_related(self, names: set[str]) -> None:
+        """ Read the monitored values soon, without waiting for their refresh interval """
+        refresh = time.time() + self.RELATED_DELAY
+        for msg in self._mon_requests:
+            # Values not read yet are already scheduled
+            if msg.name in names and msg in self._mon_refresh:
+                current = self._mon_refresh[msg]
+                self._mon_refresh[msg] = refresh if current is None else min(current, refresh)
 
     def _refresh(self) -> None:
         requests = self._mon_requests

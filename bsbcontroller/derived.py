@@ -4,6 +4,22 @@ from .telegram.fields import HWater, StatB
 
 names = ["burner_on", "heating_for_hc", "heating_for_dhw"]
 
+_common = [
+    "boiler_status", "boiler_status_info", "hc1_state", "hc2_state", "hc3_state",
+    "hot_water_state", "hot_water_status_info", "pump_modulation_pct",
+]
+
+# Messages, which are likely to change together with the state
+_related = {
+    "burner": _common + [
+        "burner_state", "burner_current_phase", "burner_modulation_pct", "fan_modulation_pct", "fan_rpm",
+        "burner_start_count", "burner_op_time", "boiler_temp", "boiler_return_temp", "flue_temp",
+        "gas_consumption", "gas_consumption_heating", "gas_consumption_hot_water",
+    ],
+    "hc_demand": _common,
+    "dhw_charging": _common + ["hot_water_temp", "boiler_temp", "boiler_return_temp"],
+}
+
 
 class DerivedState:
     """
@@ -19,6 +35,27 @@ class DerivedState:
         self._burner: StatB | None = None
         self._hot_water: HWater | None = None
         self.values: dict[str, bool] = {}
+        self._inputs: dict[str, bool] = {}
+        self._outdated: set[str] = set()
+
+    def take_outdated(self) -> set[str]:
+        """ Returns names of messages related to the states changed since the last call """
+        outdated, self._outdated = self._outdated, set()
+        return outdated
+
+    def _update_inputs(self) -> None:
+        inputs: dict[str, bool] = {}
+        if self._burner:
+            inputs["burner"] = self._burner.burner
+            inputs["hc_demand"] = self._burner.hc_demand
+        if self._hot_water:
+            inputs["dhw_charging"] = self._hot_water.charging
+
+        for name, value in inputs.items():
+            # The first known value isn't a change
+            if self._inputs.get(name, value) != value:
+                self._outdated.update(_related[name])
+        self._inputs = inputs
 
     def update(self, telegram: Telegram) -> dict[str, bool]:
         """ Returns changed values only """
@@ -31,6 +68,7 @@ class DerivedState:
             self._hot_water = telegram.value
         else:
             return {}
+        self._update_inputs()
 
         values: dict[str, bool] = {}
         if self._burner:

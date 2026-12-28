@@ -9,6 +9,8 @@ from bsbcontroller.messages import messages_by_name
 from bsbcontroller.telegram import Command, Telegram
 from bsbcontroller.utils.testdriver import TestBsbDriver as Driver
 
+from .helpers import receive
+
 
 class FakeDriver(Driver):
     """ Records sent telegrams, reply() can override the default behavior """
@@ -156,3 +158,31 @@ def test_refused_get_clears_value(bsb: Bsb) -> None:
     bsb._handle_requests()
     assert isinstance(q.get_nowait(), BsbRefusedError)
     assert published(bsb) == [("room1_setpoint", None)]
+
+
+def test_related_values_are_read_after_change(bsb: Bsb, monkeypatch: pytest.MonkeyPatch) -> None:
+    now = [1000.0]
+    monkeypatch.setattr("bsbcontroller.controller.time.time", lambda: now[0])
+    drv: Any = bsb._drv
+    drv.reply = lambda t: [reply(t, Command.ANS, bytes(5))]
+
+    def sent_after(delay: float) -> list[str]:
+        drv.sent.clear()
+        now[0] += delay
+        bsb._refresh()
+        return [t.name for t in drv.sent]
+
+    bsb.set_monitored({messages_by_name[k]: v for k, v in {
+        "boiler_temp": 60, "outer_temp": 600, "burner_start_count": 300,
+    }.items()})
+    bsb._log(receive("status_burner", "00 00 00 5b", Command.INF))
+    assert len(sent_after(0)) == 3
+
+    bsb._log(receive("status_burner", "04 00 00 5b", Command.INF))
+    assert sent_after(0) == []
+    assert sent_after(Bsb.RELATED_DELAY) == ["boiler_temp", "burner_start_count"]
+    assert sent_after(10) == [] # Only once
+
+    bsb._log(receive("status_burner", "04 00 00 5b", Command.INF)) # Periodic broadcast, no change
+    assert sent_after(10) == []
+    assert sent_after(40) == ["boiler_temp"] # Back to the configured interval
