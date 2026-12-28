@@ -73,6 +73,12 @@ switch = {
     "state_off": False,
 }
 
+binary = {
+    "device_class": "running",
+    "payload_on": "True",
+    "payload_off": "False",
+}
+
 button = {
     "payload_press": "true",
 }

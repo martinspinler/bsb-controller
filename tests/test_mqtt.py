@@ -4,6 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from bsbcontroller.derived import DerivedState
 from bsbcontroller.mqtt.client import MqttBsbClient
 
 
@@ -15,7 +16,7 @@ def client(monkeypatch: pytest.MonkeyPatch) -> MqttBsbClient:
         "allow_set": ["room1_temp_req", "hc2_enabled"],
         "rename": {"room1_temp_req": "living_room", "outer_temp": "outside"},
     }
-    return MqttBsbClient(MagicMock(callbacks=[], loggers=[]), config)
+    return MqttBsbClient(MagicMock(callbacks=[], loggers=[], derived=DerivedState()), config)
 
 
 def receive(client: Any, topic: str, payload: bytes) -> None:
@@ -57,3 +58,10 @@ def test_reconnect(client: Any) -> None:
     assert len(client._bsb.callbacks) == 1
     assert len(client._bsb.loggers) == 1
     assert len(client._enabled_topics) == len(client.items)
+
+
+def test_derived_state(client: Any) -> None:
+    client._bsb.derived.values["burner_on"] = True
+    client._on_connect(None, None, {}, 0)
+    client._client.publish.assert_any_call("home/boiler/burner_on/state", True, retain=True)
+    assert "burner_on" not in [c.args[0] for c in client._bsb.get_value.call_args_list]

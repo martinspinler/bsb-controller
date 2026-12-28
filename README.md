@@ -73,6 +73,17 @@ Before connecting, check the voltage polarity on BSB pins. Ensure to connect dat
    As the BSB is shared, when more devices transmitting at once, the packets are discarded for CRC mismatch and retransmitted in some time.
    So the occassional CRC errors and retransmitted messages are okay.
 
+## Heating state
+
+These binary sensors are composed from the status, which the boiler broadcasts on each change:
+
+- `burner_on`: the burner is running
+- `heating_for_hc`: the burner is running for heating circuits
+- `heating_for_dhw`: the burner is running for hot water
+
+Note that `hc1_mode` / `hc2_mode` is a mode of the circuit: `heat_comfort` doesn't mean that the burner is running.
+The same applies to `HC` in `hc_boiler_status`: the burner is off before ignition and in pauses at partial load.
+
 ## HTTP/JSON interface
 
 The debug web server is enabled by default (runs on port 8008).

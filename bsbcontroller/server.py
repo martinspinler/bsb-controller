@@ -37,6 +37,12 @@ def bsb_onetime_init(bsb: Bsb) -> None:
     except Exception as e:
         logger.warning(f"Can't set datetime: {e}")
 
+    for name in bsb.derived.initial_requests:
+        try:
+            bsb.get_value(name)
+        except Exception as e:
+            logger.warning(f"Can't get {name}: {e}")
+
     #bsb.set_value("hc2_enabled", False)
     #bsb.set_value("hot_water_push", True)
     #bsb.set_value('room1_req_comfort_temp', 20.0)

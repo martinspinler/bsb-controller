@@ -1,4 +1,5 @@
 import argparse
+from . import derived
 from .server import run
 from .messages import messages_by_name
 from .config import parse_requests
@@ -28,7 +29,7 @@ config_schema = Schema(
                 *messages_by_name.keys(),
             ],
             Optional('rename'): {
-                Or(*messages_by_name.keys()): str,
+                Or(*messages_by_name.keys(), *derived.names): str,
             }
         },
         'requests': [

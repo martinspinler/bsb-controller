@@ -6,7 +6,7 @@ from typing import Callable, Any
 
 import paho.mqtt.client as mqtt_client
 
-from .. import Bsb
+from .. import Bsb, derived
 from ..telegram import Telegram, Command
 from .templates import Template
 from . import messages
@@ -69,7 +69,12 @@ class MqttBsbClient(threading.Thread):
         # This is called on every reconnect: publish all values again, some changes could be lost
         self._values.clear()
         self.setup_mqtt_ha_discovery()
+        for name, value in self._bsb.derived.values.items():
+            self._bsb_callback(name, value)
+
         for name in self.items.keys():
+            if name in derived.names:
+                continue
             try:
                 self._bsb.get_value(name)
             except Exception as e:

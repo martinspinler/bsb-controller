@@ -7,6 +7,7 @@ import threading
 import logging
 import concurrent.futures
 
+from .derived import DerivedState
 from .driver import BsbDriver
 from .messages import messages_by_name
 from .telegram import Telegram, Command, Message
@@ -41,6 +42,7 @@ class Bsb():
         self._monitor_thread_event = threading.Event()
         self._monitor_thread = threading.Thread(target=self._monitor)
 
+        self.derived = DerivedState()
         self._pending_set: dict[tuple[str, int, int], tuple[int | float, Any]] = {}
         self._tpe = concurrent.futures.ThreadPoolExecutor(max_workers=1)
 
@@ -100,6 +102,10 @@ class Bsb():
                 del self._pending_set[set_key]
                 for cb_c in self.callbacks:
                     self._tpe.submit(cb_c, set_key[0], set_value[1])
+
+        for name, value in self.derived.update(telegram).items():
+            for cb_d in self.callbacks:
+                self._tpe.submit(cb_d, name, value)
 
         for cb_l in self.loggers:
             self._tpe.submit(cb_l, telegram)
