@@ -4,7 +4,7 @@ import logging
 from typing import Any, Callable
 
 import urllib.parse
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import threading
 import json
 
@@ -16,13 +16,14 @@ from ..messages import messages_by_id, messages_by_name
 logger = logging.getLogger("BSB")
 
 
-class MyHTTPServer(HTTPServer):
+class MyHTTPServer(ThreadingHTTPServer):
     def __init__(self, logger: "MyLogger", *args: Any, **kwargs: Any) -> None:
         self.logger = logger
         super().__init__(*args, **kwargs)
 
 
 class MyBaseHTTPRequestHandler(BaseHTTPRequestHandler):
+    timeout = 30 # Browsers keep opened connections without any request
     server: MyHTTPServer
 
 
@@ -93,7 +94,7 @@ class HttpLogHandler(MyBaseHTTPRequestHandler):
 
         val = {
             lk: [
-                str(t) for t in lv if (not msg or t.name in msg) and (t.name not in ex_msg)
+                str(t) for t in list(lv) if (not msg or t.name in msg) and (t.name not in ex_msg)
             ] for lk, lv in logs.items() if lk in log
         }
 

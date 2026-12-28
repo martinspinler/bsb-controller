@@ -1,8 +1,10 @@
 from collections.abc import Iterator
 from unittest.mock import MagicMock
 import json
+import socket
 import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import pytest
@@ -38,3 +40,9 @@ def test_errors(url: str, path: str, code: int) -> None:
     with pytest.raises(urllib.error.HTTPError) as e:
         get(url + path)
     assert e.value.code == code
+
+
+def test_idle_connection_does_not_block_others(url: str) -> None:
+    parsed = urllib.parse.urlparse(url)
+    with socket.create_connection((parsed.hostname, parsed.port)):
+        assert json.loads(get(f"{url}/?get=boiler_temp")) == 42.0
