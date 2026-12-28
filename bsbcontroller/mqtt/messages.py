@@ -23,6 +23,8 @@ boiler_requests: dict[str, T] = {
     "heating_for_hc":         T(tl.base | tl.binary, component="binary_sensor"),
     "heating_for_dhw":        T(tl.base | tl.binary, component="binary_sensor"),
     "boiler_status_info":     T(tl.base),
+    "error_history_1":        T(tl.base),
+    "error_history_1_time":   T(tl.base),
     "hc1_state":              T(tl.base),
     "hc2_state":              T(tl.base),
     "room1_setpoint":         T(tl.temp | tl.req_temp, component="number"),

@@ -23,6 +23,8 @@ requests:
   - burner_start_count: 300
   - gas_consumption: 300
   - water_pressure: 300
+  - error_history_1: 300
+  - error_history_1_time: 300
   - boiler_status_info: 30
   - hc1_state: 60
   - hc2_state: 60
