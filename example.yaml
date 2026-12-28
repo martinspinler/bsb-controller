@@ -57,16 +57,6 @@ mqtt:
     - hc2_enabled
     - hot_water_push
 
-  rename:
-    outer_temp: outside_temperature
-    boiler_status_info: boiler_heating_status
-    # Previous names of messages, keeps the existing entities in Home Assistant
-    hc1_state: hc1_mode
-    hc2_state: hc2_mode
-    room1_setpoint: room1_temp_req
-    room2_setpoint: room2_temp_req
-    hot_water_temp: boiler_water_temp
-    hc1_flow_max_temp: hc1_rampup_max_temp
-    hc2_flow_max_temp: hc2_rampup_max_temp
-    hc1_flow_min_temp: hc1_rampup_min_temp
-    hc2_flow_min_temp: hc2_rampup_min_temp
+  # Different names for MQTT topics and IDs in Home Assistant
+  #rename:
+  #  outer_temp: outside_temperature
