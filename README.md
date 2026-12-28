@@ -26,6 +26,8 @@ It is suited for Baxi Luna Platinum boilers, but will work with any other BSB ba
 
 ![schematics](docs/schematic.png)
 
+The schematic source (KiCad 10) is in [kicad/BSB_convertor](kicad/BSB_convertor).
+
 The hardware adapter is composed of:
 
 1. two opto-couplers for galvanic separation (RX, TX);
