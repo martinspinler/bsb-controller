@@ -1,0 +1,62 @@
+from typing import Any
+
+import pytest
+
+from bsbcontroller.messages import messages, messages_by_id
+from bsbcontroller.telegram import Command, CrcError, Telegram
+from bsbcontroller.telegram.fields import Enable, HWaterMode, Temp
+
+from .helpers import decode
+
+
+@pytest.mark.parametrize("name, payload, expected", [
+    ("boiler_temp", "00 0c 80", 50.0),
+    ("outer_temp", "00 ff 80", -2.0),
+    ("hc1_curve_steep", "00 00 4b", 1.5),
+    ("hc1_curve_offset", "00 ff c0", -1.0),
+    ("water_pressure", "00 00 0a", 1.0),
+    ("burner_water_pressure", "00 04 4c", 1.1),
+    ("burner_ionisation_current", "00 01 f4", 5.0),
+    ("fan_modulation_pct", "00 13 88", 50.0),
+    ("hot_water_flow", "00 00 55", 8.5),
+    ("gas_quality", "00 ff ff", -1),
+    ("hot_water_operating_mode", "00 00", False),
+    ("hot_water_operating_mode", "00 01", True),
+    ("hot_water_operating_mode", "00 02", "eco"),
+    ("legionella_function", "00 01", "periodic"),
+    ("cc1_enabled", "00 02", "2-pipe"),
+    ("hc1_pump", "00 00", False),
+    ("hc1_pump", "00 01", True),
+    ("hc1_pump", "00 ff", True),
+])
+def test_value(name: str, payload: str, expected: Any) -> None:
+    assert decode(name, payload) == expected
+
+
+@pytest.mark.parametrize("flag", ["01", "05"])
+def test_null(flag: str) -> None:
+    assert decode("boiler_temp", f"{flag} 00 00") is None
+    assert decode("hc1_mode", f"{flag} 72") is None
+
+
+def test_summer_time() -> None:
+    assert decode("summer_time_begin", "00 ff 03 19 ff ff ff ff 16", Command.INF) == "25.03."
+    assert decode("summer_time_end", "00 ff 0a 19 ff ff ff ff 16", Command.INF) == "25.10."
+
+
+def test_encoding() -> None:
+    assert Enable.enc(True) == [0xFF]
+    assert HWaterMode.enc(True) == [1]
+    assert HWaterMode.enc("eco") == [2]
+    assert Temp.dec(Temp.enc(-1.5)) == -1.5
+
+
+def test_unique_ids() -> None:
+    assert len(messages_by_id) == len(messages)
+
+
+def test_corrupted_telegram() -> None:
+    raw = bytearray(Telegram(messages[0]).to_raw())
+    raw[5] ^= 0x01
+    with pytest.raises(CrcError):
+        Telegram.from_raw(bytes(raw), messages_by_id)

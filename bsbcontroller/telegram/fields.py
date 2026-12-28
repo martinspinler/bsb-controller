@@ -34,7 +34,7 @@ class Temp(Field):
 
     @classmethod
     def enc(cls, value: float | None) -> list[int]:
-        return list(pack("!h", 0 if value is None else int(value * 64)))
+        return list(pack("!h", 0 if value is None else round(value * 64)))
 
 
 class OnOff(Field):
@@ -71,10 +71,38 @@ class Enum(Field):
 
 
 class Enable(Enum):
-    unknown = Exception
     values: dict[int, bool] = {
         0xFF: True,
         0x00: False,
+    }
+
+    @classmethod
+    def dec(cls, data: list[int]) -> bool:
+        # Only the lowest bit is significant: both 0x01 and 0xFF are used for True
+        return bool(data[0] & 0x01)
+
+
+class HWaterMode(Enum):
+    values: dict[int, bool | str] = {
+        0: False,
+        1: True,
+        2: "eco",
+    }
+
+
+class CoolingCircuit(Enum):
+    values: dict[int, bool | str] = {
+        0: False,
+        1: "4-pipe",
+        2: "2-pipe",
+    }
+
+
+class Legionella(Enum):
+    values = {
+        0: "off",
+        1: "periodic",
+        2: "fixed_weekday",
     }
 
 
@@ -279,15 +307,50 @@ class Int16(Int):
     char = 'H'
 
 
+class SInt16(Int):
+    size = 2
+    char = 'h'
+
+
 class Int32(Int):
     size = 4
     char = 'L'
 
 
-class Pct2(Field):
+class Fixed(Field):
+    """ Unsigned 16b value with fixed divisor """
+    divisor: int
+
     @classmethod
     def dec(cls, data: list[int]) -> float:
-        return int(unpack("!H", bytes(data[0:2]))[0]) / 100.0
+        return int(unpack("!H", bytes(data[0:2]))[0]) / cls.divisor
+
+    @classmethod
+    def enc(cls, value: float) -> list[int]:
+        return list(pack("!H", round(value * cls.divisor)))
+
+
+class Float10(Fixed):
+    divisor = 10
+
+
+class Float50(Fixed):
+    divisor = 50
+
+
+class Float100(Fixed):
+    divisor = 100
+
+
+class Float1000(Fixed):
+    divisor = 1000
+
+
+class DayMonth(Field):
+    """ Used for beginning / end of the summer time """
+    @classmethod
+    def dec(cls, data: list[int]) -> str:
+        return f"{data[2]:02}.{data[1]:02}."
 
 
 class Date(Field):
@@ -307,16 +370,6 @@ class Date(Field):
             return [0, v.year - 1900, v.month, v.day, (v.weekday() + 1) % 7, v.hour, v.minute, v.second, 0]
 
         return []
-
-
-class Float10(Field):
-    @classmethod
-    def dec(cls, data: list[int]) -> float:
-        return int(unpack("!H", bytes(data[0:2]))[0]) / 10.0
-
-    @classmethod
-    def enc(cls, data: float) -> list[int]:
-        return list(pack("!H", int(data * 10)))
 
 
 @dataclass

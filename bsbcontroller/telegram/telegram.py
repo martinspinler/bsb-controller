@@ -170,14 +170,12 @@ class Telegram(object):
     def _update_value(self) -> None:
         if self._data and self._datatype is not None:
             try:
-                self._value = self._datatype.dec(self.data)
-                nullable = False
-                nullable |= bool(self._intflags & Flag.FB) and self.cmd in [Command.ANS, Command.SET]
-                #nullable |= bool(self._intflags & Flag.LB) and self.cmd in [Command.INF]
-                if nullable:
-                    assert len(self._flags) == 1
-                    if (self._flags[0] == 0x01 and self.cmd == Command.ANS):  # TODO: Command.SET ?
-                        self._value = None
+                # Any non-zero flag in the answer means there is no valid value, data must be ignored
+                # TODO: Command.SET ?
+                if self._intflags & Flag.FB and self.cmd == Command.ANS and any(self._flags):
+                    self._value = None
+                else:
+                    self._value = self._datatype.dec(self.data)
             except Exception as e:
                 logger.error(f"Telegram.get_value error: {e}, {self}")
                 logger.error(f"Intflags: {self._intflags}, rawdata: {list(self._rawdata)}")
