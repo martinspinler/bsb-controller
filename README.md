@@ -84,6 +84,11 @@ These binary sensors are composed from the status, which the boiler broadcasts o
 Note that `hc1_mode` / `hc2_mode` is a mode of the circuit: `heat_comfort` doesn't mean that the burner is running.
 The same applies to `HC` in `hc_boiler_status`: the burner is off before ignition and in pauses at partial load.
 
+## Localized names
+
+All texts are in English by default. Set `locale: cs` in the config to use Czech names of entities in Home Assistant
+and Czech error texts. Topics, IDs and published values aren't affected.
+
 ## HTTP/JSON interface
 
 The debug web server is enabled by default (runs on port 8008).

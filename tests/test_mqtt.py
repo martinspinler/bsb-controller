@@ -1,3 +1,4 @@
+import json
 from typing import Any
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -5,6 +6,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from bsbcontroller.derived import DerivedState
+from bsbcontroller.locale import set_locale
 from bsbcontroller.mqtt.client import MqttBsbClient
 
 
@@ -65,3 +67,18 @@ def test_derived_state(client: Any) -> None:
     client._on_connect(None, None, {}, 0)
     client._client.publish.assert_any_call("home/boiler/burner_on/state", True, retain=True)
     assert "burner_on" not in [c.args[0] for c in client._bsb.get_value.call_args_list]
+
+
+def test_locale(client: Any) -> None:
+    def config() -> Any:
+        client._client.publish.reset_mock()
+        client._publish_config("outer_temp", client.items["outer_temp"])
+        return json.loads(client._client.publish.call_args.kwargs["payload"])
+
+    assert config()["name"] == "outside"
+    try:
+        set_locale("cs")
+        assert config()["name"] == "Venkovní teplota"
+        assert config()["uniq_id"] == "outside"
+    finally:
+        set_locale(None)

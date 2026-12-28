@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 import datetime
 
+from ..locale import translate
+
 
 def clamp(n: int, smallest: int, largest: int) -> int:
     return max(smallest, min(n, largest))
@@ -429,7 +431,7 @@ class Error(Field):
         text = self.texts.get(self.code, "Unknown error")
         if self.code == 105:
             text = self.maintenance_texts.get(self.subcode, text)
-        return f"{self.code}/{self.subcode}: {text}"
+        return f"{self.code}/{self.subcode}: {translate(text)}"
 
     @classmethod
     def dec(cls, data: list[int]) -> "Error":

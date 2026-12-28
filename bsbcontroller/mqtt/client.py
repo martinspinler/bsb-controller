@@ -7,6 +7,7 @@ from typing import Callable, Any
 import paho.mqtt.client as mqtt_client
 
 from .. import Bsb, derived
+from ..locale import label
 from ..telegram import Telegram, Command
 from .templates import Template
 from . import messages
@@ -127,7 +128,7 @@ class MqttBsbClient(threading.Thread):
         name = self.translations.get(request, request)
         payload = template.payload | {
             "~": f"{self._prefix}/{name}",
-            "name": name,
+            "name": label(request, name),
             "uniq_id": name,
         }
 
