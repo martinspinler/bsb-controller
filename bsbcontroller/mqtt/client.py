@@ -40,6 +40,10 @@ class MqttBsbClient(threading.Thread):
         self._requests_by_topic = {v: k for k, v in self.translations.items()}
         self.enabled_requests = self._config.get("allow_set", [])
 
+        # Nothing is published until the topics are enabled in _on_connect
+        self._bsb.callbacks.append(self._bsb_callback)
+        self._bsb.loggers.append(self._bsb_log)
+
     def start(self) -> None:
         while True:
             try:
@@ -62,9 +66,8 @@ class MqttBsbClient(threading.Thread):
     def _on_connect(self, client: mqtt_client.Client, userdata: Any, flags: dict[str, Any], rc: Any) -> None:
         self._client.subscribe("#")
 
-        self._bsb.callbacks.append(self._bsb_callback)
-        self._bsb.loggers.append(self._bsb_log)
-
+        # This is called on every reconnect: publish all values again, some changes could be lost
+        self._values.clear()
         self.setup_mqtt_ha_discovery()
         for name in self.items.keys():
             try:
@@ -125,7 +128,8 @@ class MqttBsbClient(threading.Thread):
 
         topic = f"homeassistant/{component}/boiler/{name}/config"
         self._client.publish(topic=topic, payload=json.dumps(payload), qos=0, retain=True)
-        self._enabled_topics.append(request)
+        if request not in self._enabled_topics:
+            self._enabled_topics.append(request)
 
     def setup_mqtt_ha_discovery(self) -> None:
         for name, template in self.items.items():

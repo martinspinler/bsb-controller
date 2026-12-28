@@ -45,3 +45,15 @@ def test_set_not_allowed(client: Any) -> None:
 def test_failed_set_does_not_stop_client(client: Any) -> None:
     client._bsb.set_value.side_effect = ValueError
     receive(client, "home/boiler/hc2_enabled/set", b"nonsense")
+
+
+def test_reconnect(client: Any) -> None:
+    for _ in range(2):
+        client._on_connect(None, None, {}, 0)
+        client._client.publish.reset_mock()
+        client._bsb_callback("outer_temp", 5.0)
+        client._client.publish.assert_called_once_with("home/boiler/outside/state", 5.0, retain=True)
+
+    assert len(client._bsb.callbacks) == 1
+    assert len(client._bsb.loggers) == 1
+    assert len(client._enabled_topics) == len(client.items)
