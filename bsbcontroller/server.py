@@ -101,6 +101,7 @@ def run(config: Any, monitored_msgs: dict[Message, int | None]) -> None:
     bsb.start()
 
     bsb_onetime_init(bsb)
+    mc = None
     if config.get("mqtt") is not None:
         mc = MqttBsbClient(bsb, config.get("mqtt"))
         mc.corrections.update(corrections)
