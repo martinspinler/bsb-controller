@@ -13,6 +13,7 @@ from .telegram import Telegram, Command, Message
 
 from .http.logger import ThreadHttpLogServer, MyLogger
 from .mqtt import MqttBsbClient
+from .utils.ntp import is_clock_synchronized
 
 
 logger = logging.getLogger("HAC")
@@ -33,14 +34,37 @@ corrections = {
 
 
 DATETIME_SYNC_INTERVAL = 3600
+DATETIME_RETRY_INTERVAL = 60
 
 
-def sync_datetime(bsb: Bsb, tz: datetime.tzinfo | None) -> None:
-    """ Set the local time (with DST), the time zone of process is used by default """
-    try:
-        bsb.set_value("datetime", datetime.datetime.now(tz))
-    except Exception as e:
-        logger.warning(f"Can't set datetime: {e}")
+class DatetimeSync:
+    """
+    Sets the local time (with DST) in the room unit, but only when the system clock is synchronized by NTP.
+
+    The time zone of process is used by default.
+    """
+    def __init__(self, bsb: Bsb, tz: datetime.tzinfo | None) -> None:
+        self._bsb = bsb
+        self._tz = tz
+        self._error: str | None = None
+
+    def sync(self) -> int:
+        """ Returns time in seconds to the next call """
+        try:
+            if not is_clock_synchronized():
+                raise RuntimeError("system clock is not synchronized")
+            self._bsb.set_value("datetime", datetime.datetime.now(self._tz))
+        except Exception as e:
+            # Don't repeat the same message on every retry
+            if str(e) != self._error:
+                logger.warning(f"Datetime not set, will be retried: {e}")
+            self._error = str(e)
+            return DATETIME_RETRY_INTERVAL
+
+        if self._error is not None:
+            logger.info("Datetime set")
+        self._error = None
+        return DATETIME_SYNC_INTERVAL
 
 
 def bsb_onetime_init(bsb: Bsb) -> None:
@@ -114,7 +138,8 @@ def run(config: Any, monitored_msgs: dict[Message, int | None]) -> None:
     bsb.start()
 
     tz = ZoneInfo(config["timezone"]) if "timezone" in config else None
-    sync_datetime(bsb, tz)
+    datetime_sync = DatetimeSync(bsb, tz)
+    interval = datetime_sync.sync()
     bsb_onetime_init(bsb)
     mc = None
     if config.get("mqtt") is not None:
@@ -124,8 +149,8 @@ def run(config: Any, monitored_msgs: dict[Message, int | None]) -> None:
 
     try:
         while True:
-            time.sleep(DATETIME_SYNC_INTERVAL)
-            sync_datetime(bsb, tz)
+            time.sleep(interval)
+            interval = datetime_sync.sync()
     finally:
         if mc is not None:
             mc.stop()

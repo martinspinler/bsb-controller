@@ -1,10 +1,12 @@
 from unittest.mock import MagicMock
 from zoneinfo import ZoneInfo
 import datetime
+import sys
 
 import pytest
 
 from bsbcontroller import server
+from bsbcontroller.utils.ntp import is_clock_synchronized
 
 
 def test_exit_without_mqtt(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -18,22 +20,48 @@ def test_exit_without_mqtt(monkeypatch: pytest.MonkeyPatch) -> None:
     bsb.stop.assert_called_once()
 
 
-def test_sync_datetime(monkeypatch: pytest.MonkeyPatch) -> None:
-    class FakeDatetime(datetime.datetime):
-        utc = datetime.datetime(2026, 12, 28, 8, 49, tzinfo=datetime.UTC)
+class FakeDatetime(datetime.datetime):
+    utc = datetime.datetime(2026, 12, 28, 8, 49, tzinfo=datetime.UTC)
 
-        @classmethod
-        def now(cls, tz: datetime.tzinfo | None = None) -> datetime.datetime: # type: ignore
-            return cls.utc.astimezone(tz)
+    @classmethod
+    def now(cls, tz: datetime.tzinfo | None = None) -> datetime.datetime: # type: ignore
+        return cls.utc.astimezone(tz)
 
+
+@pytest.mark.parametrize("month, hour", [(12, 9), (7, 10)])
+def test_datetime_sync(monkeypatch: pytest.MonkeyPatch, month: int, hour: int) -> None:
+    monkeypatch.setattr(FakeDatetime, "utc", FakeDatetime.utc.replace(month=month))
     monkeypatch.setattr(server.datetime, "datetime", FakeDatetime)
+    monkeypatch.setattr(server, "is_clock_synchronized", lambda: True)
     bsb = MagicMock()
-    server.sync_datetime(bsb, ZoneInfo("Europe/Prague"))
-    assert bsb.set_value.call_args.args[1].hour == 9
+    assert server.DatetimeSync(bsb, ZoneInfo("Europe/Prague")).sync() == server.DATETIME_SYNC_INTERVAL
+    assert bsb.set_value.call_args.args[1].hour == hour
 
-    FakeDatetime.utc = datetime.datetime(2026, 7, 1, 8, 49, tzinfo=datetime.UTC)
-    server.sync_datetime(bsb, ZoneInfo("Europe/Prague"))
-    assert bsb.set_value.call_args.args[1].hour == 10
 
-    bsb.set_value.side_effect = Exception
-    server.sync_datetime(bsb, None)
+def test_datetime_is_not_set_without_ntp(monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
+    ntp = MagicMock(side_effect=[False, False, OSError("not available"), True])
+    monkeypatch.setattr(server, "is_clock_synchronized", ntp)
+    bsb = MagicMock()
+    sync = server.DatetimeSync(bsb, None)
+    for _ in range(3):
+        assert sync.sync() == server.DATETIME_RETRY_INTERVAL
+    bsb.set_value.assert_not_called()
+    assert len(caplog.records) == 2
+
+    assert sync.sync() == server.DATETIME_SYNC_INTERVAL
+    bsb.set_value.assert_called_once()
+
+
+def test_datetime_sync_survives_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(server, "is_clock_synchronized", lambda: True)
+    bsb = MagicMock()
+    bsb.set_value.side_effect = Exception("bus")
+    assert server.DatetimeSync(bsb, None).sync() == server.DATETIME_RETRY_INTERVAL
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux only")
+def test_kernel_clock_state() -> None:
+    try:
+        assert is_clock_synchronized() in [True, False]
+    except OSError:
+        pytest.skip("adjtimex is not permitted here")

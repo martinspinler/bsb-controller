@@ -1,6 +1,7 @@
 bsbport: /dev/ttyAMA3
 
-# Local time for the clock in the room unit, time zone of the system is used by default
+# Time zone for the clock in the room unit, time zone of the system is used by default.
+# The clock is set every hour, but only when the system clock is synchronized by NTP.
 timezone: Europe/Prague
 
 requests:
