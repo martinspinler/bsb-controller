@@ -47,7 +47,7 @@ class HttpLogHandler(MyBaseHTTPRequestHandler):
         qval = query.get("val")
         if qget is not None:
             val = bsb.get_value(qget[0])
-            self.wfile.write(json.dumps(val, indent=4).encode('utf8'))
+            self.wfile.write(json.dumps(val, indent=4, default=str).encode('utf8'))
             return
         elif qset is not None and qval is not None:
             try:

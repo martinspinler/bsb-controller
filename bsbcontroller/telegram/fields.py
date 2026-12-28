@@ -319,49 +319,142 @@ class Float10(Field):
         return list(pack("!H", int(data * 10)))
 
 
+@dataclass
 class Error(Field):
+    """ Error code + subcode; for the maintenance message (105) the subcode holds the maintenance code """
+    code: int
+    subcode: int
+
+    texts: ClassVar[dict[int, str]] = {
+        10: "Outdoor temperature sensor",
+        20: "Boiler temperature sensor",
+        26: "Common flow temperature sensor",
+        28: "Flue gas temperature sensor",
+        40: "Return temperature sensor",
+        50: "Hot water temperature sensor",
+        60: "Room temperature sensor 1",
+        61: "Room unit 1",
+        65: "Room temperature sensor 2",
+        83: "BSB short circuit",
+        84: "BSB address collision",
+        95: "Invalid time",
+        105: "Maintenance message",
+        109: "Boiler temperature supervision",
+        110: "Safety temperature limiter lockout",
+        111: "Temperature limiter shutdown",
+        118: "Water pressure critically low",
+        119: "Pressure switch error",
+        121: "Flow temperature supervision, HC1",
+        122: "Flow temperature supervision, HC2",
+        127: "Legionella temperature not reached",
+        128: "Loss of flame during operation",
+        129: "Fan speed limit violated",
+        130: "Flue gas temperature too high",
+        131: "Burner fault",
+        132: "Gas or air pressure switch",
+        133: "No flame within safety time",
+        151: "Internal boiler error",
+        152: "Parameterization error",
+        153: "Reset button pressed",
+        160: "Fan fault",
+        161: "Maximum fan speed exceeded",
+        164: "Flow switch doesn't respond",
+        169: "Sitherm Pro system error",
+    }
+    maintenance_texts: ClassVar[dict[int, str]] = {
+        1: "Burner operating hours exceeded",
+        2: "Number of burner starts exceeded",
+        3: "Service interval exceeded",
+        5: "Low water pressure",
+        10: "Replace battery of outdoor sensor",
+        18: "Low water pressure 2",
+        21: "Maximum flue gas temperature exceeded",
+        22: "Low water pressure 3",
+    }
+
+    def __str__(self) -> str:
+        text = self.texts.get(self.code, "Unknown error")
+        if self.code == 105:
+            text = self.maintenance_texts.get(self.subcode, text)
+        return f"{self.code}/{self.subcode}: {text}"
+
     @classmethod
-    def dec(cls, data: list[int]) -> str:
-        errno = data[1]
-        if data == [0x7f, 0x06]:
-            return f"{errno}: Legionelni teplota"
-        if data == [0x69, 0x05]:
-            return f"{errno}: Nizky tlak vody"
-        return f"{errno}: Neznama chyba"
+    def dec(cls, data: list[int]) -> "Error":
+        return cls(data[0], data[1])
 
 
+@dataclass
 class HWater(Field):
-    @classmethod
-    def dec(cls, data: list[int]) -> str:
-        s = ("charging" if data[1] & 0x08 else "ready")
-        s += ("" if data[1] & 0x04 else ", stby") # Also status byte is 0 in stby mode?
+    """
+    Hot water status for the room unit.
+    data[0] and data[1] are not decoded; data[0] is not a null flag.
+    """
+    enabled: bool
+    push: bool
+    charging: bool
+
+    def __str__(self) -> str:
+        s = "charging" if self.charging else "ready"
+        s += ", push" if self.push else ""
+        s += "" if self.enabled else ", stby"
         return s
 
-
-class StatB(Field):
     @classmethod
-    def dec(cls, data: list[int]) -> str:
-        # data[3] == 0x59: enabled for HC1, 0x5B: enabled for HC2 + HC1
-        return "Burner: {0}".format(2 if data[0] & 0x10 else (1 if data[0] & 0x04 else 0))
+    def dec(cls, data: list[int]) -> "HWater":
+        return cls(
+            enabled=bool(data[2] & 0x04),
+            push=bool(data[2] & 0x02),
+            charging=bool(data[2] & 0x08),
+        )
+
+
+@dataclass
+class StatB(Field):
+    """
+    Burner status for the room unit. The boiler broadcasts it on each change and every 10 minutes.
+
+    burner: the burner is running
+    stage2: 2nd stage of the burner; modulating boiler sets it while running at higher power,
+            always together with the first bit
+    hc_demand: some heating circuit requests heat; it is set before the ignition and
+            stays set also when the hot water charging has priority.
+    """
+    burner: bool
+    stage2: bool
+    hc_demand: bool
+
+    def __str__(self) -> str:
+        return f"Burner: {'on' if self.burner else 'off'}{' (2)' if self.stage2 else ''}, HC demand: {self.hc_demand}"
+
+    @classmethod
+    def dec(cls, data: list[int]) -> "StatB":
+        return cls(
+            burner=bool(data[0] & 0x14),
+            stage2=bool(data[0] & 0x10),
+            hc_demand=bool(data[3] & 0x02),
+        )
 
 
 @dataclass
 class Plan(Field):
-    plan: list[Optional[tuple[datetime.time, datetime.time]]]
+    plan: list[Optional[tuple[str, str]]]
 
     def __str__(self) -> str:
-        return " ".join(["{0}-{1}".format(p[0].strftime("%H:%M"), p[1].strftime("%H:%M")) if p is not None else "" for p in self.plan])
+        return " ".join(["{0}-{1}".format(*p) if p is not None else "" for p in self.plan])
+
+    @staticmethod
+    def _time(value: int) -> str:
+        # Unit is 10 minutes, end of the day is 24:00 (can't be represented by datetime.time)
+        return f"{value // 6:02}:{value % 6 * 10:02}"
 
     @classmethod
     def dec(cls, data: list[int]) -> "Plan":
-        plan: list[Optional[tuple[datetime.time, datetime.time]]] = []
+        plan: list[Optional[tuple[str, str]]] = []
         for i in [0, 2, 4]:
             if data[i] == 0xFF:
                 plan.append(None)
             else:
-                time1 = (datetime.datetime.fromtimestamp(0, datetime.UTC) + datetime.timedelta(minutes=(10 * data[i + 0]))).time()
-                time2 = (datetime.datetime.fromtimestamp(0, datetime.UTC) + datetime.timedelta(minutes=(10 * data[i + 1]))).time()
-                plan.append((time1, time2))
+                plan.append((cls._time(data[i]), cls._time(data[i + 1])))
         return cls(plan)
 
 
@@ -396,6 +489,8 @@ class HCStat(Field):
         0: 'protection',
         1: 'reduced',
         2: 'comfort',
+        3: 'comfort, pushed to reduced', # by presence button on the room unit
+        4: 'reduced, pushed to comfort',
     }
 
     def __str__(self) -> str:
@@ -405,11 +500,13 @@ class HCStat(Field):
     def dec(cls, data: list[int]) -> "HCStat":
         return cls(
             OpMode.dec(data[0:1]),                    # Currently selected mode
-            HCStat.current_values.get(data[1], 'unknown'), # Mode applied by schedule
+            HCStat.current_values.get(data[1], f'unknown_0x{data[1]:02x}'), # Mode applied by schedule
             Plan.dec(data[2:8]),
-            data[8] == 0x02                             # Boiler is running (for some HC)?
+            # The boiler works for some HC, i.e. not suppressed by hot water charging. The value is common:
+            # it is set also for HC which doesn't heat at all (see hcX_mode for state of the single HC).
+            # It is not a state of burner: the ignition comes up to minutes later.
+            data[8] == 0x02
         )
-        # TODO: Check
         #unknown2 = data[9]
 
 
@@ -428,8 +525,9 @@ class Schedule(Field):
         for i in range(3):
             if len(match) > i:
                 h1, m1, h2, m2 = [int(x) for x in match[i]]
-                if clamp(h1, 0, 23) != h1 or clamp(h2, 0, 23) != h2 or clamp(m1, 0, 59) != m1 or clamp(m2, 0, 59) != m2:
-                    raise Exception("Can't parse time from schedule")
+                for h, m in [(h1, m1), (h2, m2)]:
+                    if (clamp(h, 0, 23) != h or clamp(m, 0, 59) != m) and (h, m) != (24, 0):
+                        raise Exception("Can't parse time from schedule")
                 if h1 * 60 + m1 > h2 * 60 + m2:
                     raise Exception("Can't parse time from schedule")
                 ret += [h1, m1, h2, m2]

@@ -30,8 +30,8 @@ messages = [
     M(0x2d3d0211, NN, f.HCStat,     "hc1_status_qa"),
     M(0x2e3e0211, QI, f.HCStat,     "hc2_status_qa"),
     M(0x2f3f0211, NN, f.HCStat,     "hc3_status_qa"),
-    M(0x31000212, FB, f.HWater,     "hot_water_status"), # This is for INF. For QUR and ANS is used 0x313d0212
-    M(0x313d0212, FB, f.HWater,     "hot_water_status_qa"),
+    M(0x31000212, NN, f.HWater,     "hot_water_status"), # This is for INF. For QUR and ANS is used 0x313d0212
+    M(0x313d0212, NN, f.HWater,     "hot_water_status_qa"),
     M(0x05000213, NN, f.StatB,      "status_burner"),
     M(0x053d0213, NN, f.StatB,      "status_burner"), # Request from T1
     M(0x3d2d0215, LI, f.Temp,       "room1_temp_status"), # This is for INF T->K
