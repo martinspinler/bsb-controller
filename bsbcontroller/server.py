@@ -5,6 +5,7 @@ import logging
 
 from functools import partial
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from . import Bsb
 
@@ -31,12 +32,18 @@ corrections = {
 }
 
 
-def bsb_onetime_init(bsb: Bsb) -> None:
+DATETIME_SYNC_INTERVAL = 3600
+
+
+def sync_datetime(bsb: Bsb, tz: datetime.tzinfo | None) -> None:
+    """ Set the local time (with DST), the time zone of process is used by default """
     try:
-        bsb.set_value("datetime", datetime.datetime.now())
+        bsb.set_value("datetime", datetime.datetime.now(tz))
     except Exception as e:
         logger.warning(f"Can't set datetime: {e}")
 
+
+def bsb_onetime_init(bsb: Bsb) -> None:
     for name in bsb.derived.initial_requests:
         try:
             bsb.get_value(name)
@@ -106,6 +113,8 @@ def run(config: Any, monitored_msgs: dict[Message, int | None]) -> None:
 
     bsb.start()
 
+    tz = ZoneInfo(config["timezone"]) if "timezone" in config else None
+    sync_datetime(bsb, tz)
     bsb_onetime_init(bsb)
     mc = None
     if config.get("mqtt") is not None:
@@ -115,7 +124,8 @@ def run(config: Any, monitored_msgs: dict[Message, int | None]) -> None:
 
     try:
         while True:
-            time.sleep(10**8)
+            time.sleep(DATETIME_SYNC_INTERVAL)
+            sync_datetime(bsb, tz)
     finally:
         if mc is not None:
             mc.stop()

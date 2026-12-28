@@ -1,10 +1,11 @@
 from typing import Any
+import datetime
 
 import pytest
 
 from bsbcontroller.messages import messages, messages_by_id, messages_by_name
 from bsbcontroller.telegram import Command, CrcError, Telegram
-from bsbcontroller.telegram.fields import Enable, HWaterMode, Temp
+from bsbcontroller.telegram.fields import Date, Enable, HWaterMode, Temp
 
 from .helpers import decode
 
@@ -70,3 +71,11 @@ def test_corrupted_telegram() -> None:
 ])
 def test_ids_of_other_circuits(name: str, param: int) -> None:
     assert messages_by_name[name].param == param
+
+
+@pytest.mark.parametrize("value, payload", [
+    (datetime.datetime(2026, 12, 27, 9, 8, 7), "00 7e 0c 1b 07 09 08 07 00"), # Sunday
+    (datetime.datetime(2026, 12, 28, 8, 48, 7), "00 7e 0c 1c 01 08 30 07 00"), # Monday
+])
+def test_datetime(value: datetime.datetime, payload: str) -> None:
+    assert bytes(Date.enc(value)) == bytes.fromhex(payload)

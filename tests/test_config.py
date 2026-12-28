@@ -1,8 +1,9 @@
 from pathlib import Path
 
+import pytest
 import yaml
 
-from bsbcontroller.config import parse_requests
+from bsbcontroller.config import config_schema, parse_requests
 from bsbcontroller.messages import messages_by_name
 from bsbcontroller.mqtt.messages import boiler_requests
 
@@ -33,3 +34,10 @@ def test_example_keeps_original_entities() -> None:
         "outside_temperature", "boiler_heating_status", "hc1_mode", "hc2_mode", "room1_temp_req", "room2_temp_req",
         "boiler_water_temp", "hc1_rampup_max_temp", "hc2_rampup_max_temp", "hc1_rampup_min_temp", "hc2_rampup_min_temp",
     } <= names
+
+
+def test_schema() -> None:
+    config_schema.validate(example)
+    for invalid in [{"timezone": "Europe/Nowhere"}, {"locale": "xx"}, {"requests": ["nonsense"]}]:
+        with pytest.raises(Exception):
+            config_schema.validate(example | invalid)

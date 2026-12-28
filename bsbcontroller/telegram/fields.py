@@ -373,7 +373,7 @@ class Date(Field):
             v = datetime.datetime.strptime(value, date_format)
 
         if isinstance(v, datetime.datetime):
-            return [0, v.year - 1900, v.month, v.day, (v.weekday() + 1) % 7, v.hour, v.minute, v.second, 0]
+            return [0, v.year - 1900, v.month, v.day, v.isoweekday(), v.hour, v.minute, v.second, 0]
 
         return []
 

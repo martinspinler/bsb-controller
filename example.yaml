@@ -1,5 +1,8 @@
 bsbport: /dev/ttyAMA3
 
+# Local time for the clock in the room unit, time zone of the system is used by default
+timezone: Europe/Prague
+
 requests:
   - boiler_temp: 60
   - room1_temp: 600
