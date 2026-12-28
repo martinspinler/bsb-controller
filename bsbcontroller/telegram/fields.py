@@ -246,6 +246,11 @@ class CStatus(Enum):
     }
 
 
+class CStatus16(CStatus):
+    """ The same codes in the 16b value """
+    offset = 1
+
+
 class BurnerPhase(Enum):
     """ Phase number of the burner control (line 8390), these are not the common status codes """
     values = {

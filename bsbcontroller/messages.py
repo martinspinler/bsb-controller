@@ -96,10 +96,9 @@ messages = [
     M(0x113d0e08, FB, f.Temp,       "burner_switching_diff"),
     M(0x113d0e09, FB, f.Temp,       "burner_switching_diff_off_min"),
     M(0x113d0e0a, FB, f.Temp,       "burner_switching_diff_off_max"),
-    M(0x093d2f9a, FB, f.Int16,      "burner_min_pause"), # seconds
+    M(0x053d0c02, FB, f.Int16,      "burner_min_pause"), # minutes
     M(0x093d0f80, FB, f.Int16,      "heating_max_fan_rpm"),
-    M(0x093d120f, FB, f.Float10,    "heating_max_power"), # kW
-    M(0x113d3051, FB, f.Int8,       "pump_overrun_time"), # minutes
+    M(0x113d11a4, FB, f.Int8,       "pump_overrun_time"), # minutes
     M(0x053d03f1, FB, f.Int16,      "service_interval_burner_hours"),
     M(0x053d03f3, FB, f.Int16,      "burner_hours_since_service"),
     M(0x053d0c69, FB, f.Int16,      "service_interval_burner_starts"),
@@ -128,8 +127,8 @@ messages = [
     M(0x053d1a7a, FB, f.Int32,      "gas_consumption_heating"),
     M(0x053d1a7b, FB, f.Int32,      "gas_consumption_hot_water"),
     M(0x053d1a7c, FB, f.Int32,      "gas_consumption"),
-    M(0x053d1ac1, FB, f.CStatus,    "sitherm_pro_state"),
-    M(0x053d1ac2, FB, None,         "sitherm_pro_status_info"), # data[1] is common status value
+    M(0x053d1ac1, FB, f.CStatus16,  "sitherm_pro_state"),
+    M(0x053d1ac2, FB, f.CStatus16,  "sitherm_pro_status_info"),
     M(0x053d2feb, FB, f.Int32,      "hc_op_time"),
     M(0x053d2fec, FB, f.Int32,      "hot_water_op_time"),
     M(0x053d3063, FB, f.Float1000,  "burner_water_pressure"), # bar

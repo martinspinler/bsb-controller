@@ -40,4 +40,4 @@ def test_burner_phase_has_own_codes() -> None:
 
 def test_sitherm() -> None:
     assert decode("sitherm_operating_phase", "00 03") == "standby"
-    assert decode("sitherm_pro_state", "00 12") == "in_operation"
+    assert decode("sitherm_pro_state", "00 00 12") == "in_operation"
