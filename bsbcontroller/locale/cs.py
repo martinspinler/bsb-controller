@@ -27,6 +27,8 @@ _hc_messages = {
     "hc{hc}_room_influence_pct": "Vliv prostoru TO{hc}",
     "hc{hc}_room_temp_limitation": "Omezení teploty prostoru TO{hc}",
     "hc{hc}_heat_request_delay": "Zpoždění požadavku na teplo TO{hc} (s)",
+    "hc{hc}_flow_temp": "Teplota náběhu TO{hc}",
+    "hc{hc}_flow_temp_setpoint": "Žádaná teplota náběhu TO{hc}",
     "hc{hc}_flow_max_temp": "Maximální žádaná teplota náběhu TO{hc}",
     "hc{hc}_flow_min_temp": "Minimální žádaná teplota náběhu TO{hc}",
     "hc{hc}_flow_temp_setpoint_room_stat": "Žádaná teplota náběhu TO{hc} pro prostorový termostat",
@@ -63,6 +65,7 @@ message_text = {
 
     # Temperatures
     "boiler_temp": "Teplota kotle",
+    "boiler_temp_setpoint": "Žádaná teplota kotle",
     "boiler_return_temp": "Teplota zpátečky",
     "hot_water_temp": "Teplota TUV",
     "flue_temp": "Teplota spalin",
@@ -97,7 +100,24 @@ message_text = {
     "boiler_status": "Stav kotle",
     "boiler_status_info": "Stav kotle (informace)",
 
+    # Service
+    "service_interval_burner_hours": "Servisní interval (provozní hodiny hořáku)",
+    "burner_hours_since_service": "Provozní hodiny hořáku od servisu",
+    "service_interval_burner_starts": "Servisní interval (starty hořáku)",
+    "burner_starts_since_service": "Starty hořáku od servisu",
+    "service_interval_months": "Servisní interval (měsíce)",
+    "months_since_service": "Měsíce od servisu",
+    **{f"error_history_{i}_time": f"Čas chyby {i} v historii" for i in range(1, 11)},
+    **{f"error_history_{i}": f"Chyba {i} v historii" for i in range(1, 11)},
+
     # Boiler and burner
+    "burner_switching_diff": "Spínací diference hořáku",
+    "burner_switching_diff_off_min": "Minimální vypínací diference hořáku",
+    "burner_switching_diff_off_max": "Maximální vypínací diference hořáku",
+    "burner_min_pause": "Minimální doba vypnutí hořáku (s)",
+    "heating_max_fan_rpm": "Maximální otáčky ventilátoru při vytápění",
+    "heating_max_power": "Maximální výkon pro vytápění (kW)",
+    "pump_overrun_time": "Doběh čerpadla (min)",
     "water_pressure": "Tlak vody",
     "burner_water_pressure": "Tlak vody v kotli",
     "pump_modulation_pct": "Otáčky čerpadla",

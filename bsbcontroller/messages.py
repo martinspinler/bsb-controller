@@ -47,6 +47,7 @@ messages = [
     M(0x053d0236, FB, f.OnOff,      "standby"),
     *HC(0x053d04c0, FB, f.Enable,       "hc{hc}_enabled"),
     M(0x0d3d0519, FB, f.Temp,       "boiler_temp"),
+    M(0x0d3d0923, FB, f.Temp,       "boiler_temp_setpoint"),
     M(0x113d051a, FB, f.Temp,       "boiler_return_temp"),
     M(0x053d051d, FB, f.Temp,       "flue_temp"),
     *HC(0x2d3d051e, FB, f.Temp,         "room{hc}_temp"),
@@ -68,6 +69,8 @@ messages = [
     *HC(0x2d3d0610, FB, f.Temp,         "hc{hc}_curve_offset"),
     *HC(0x2d3d0614, FB, f.Temp,         "hc{hc}_room_temp_limitation"),
     *HC(0x213d17bb, FB, f.Float16,      "hc{hc}_heat_request_delay"), # seconds
+    *HC(0x213d0518, FB, f.Temp,         "hc{hc}_flow_temp"),
+    *HC(0x213d0667, FB, f.Temp,         "hc{hc}_flow_temp_setpoint"),
     *HC(0x213d0662, FB, f.Temp,         "hc{hc}_flow_max_temp"),
     *HC(0x213d0663, FB, f.Temp,         "hc{hc}_flow_min_temp"),
     M(0x313d06b9, FB, f.Temp,       "req_hot_water_nominal_temp"),
@@ -90,6 +93,21 @@ messages = [
     M(0x053d0834, FB, f.Int8,       "burner_modulation_pct"),
     M(0x053d08a5, FB, f.Int32,      "burner_start_count"),
     M(0x0d3d093b, FB, f.Int32,      "burner_op_time"),
+    M(0x113d0e08, FB, f.Temp,       "burner_switching_diff"),
+    M(0x113d0e09, FB, f.Temp,       "burner_switching_diff_off_min"),
+    M(0x113d0e0a, FB, f.Temp,       "burner_switching_diff_off_max"),
+    M(0x093d2f9a, FB, f.Int16,      "burner_min_pause"), # seconds
+    M(0x093d0f80, FB, f.Int16,      "heating_max_fan_rpm"),
+    M(0x093d120f, FB, f.Float10,    "heating_max_power"), # kW
+    M(0x113d3051, FB, f.Int8,       "pump_overrun_time"), # minutes
+    M(0x053d03f1, FB, f.Int16,      "service_interval_burner_hours"),
+    M(0x053d03f3, FB, f.Int16,      "burner_hours_since_service"),
+    M(0x053d0c69, FB, f.Int16,      "service_interval_burner_starts"),
+    M(0x053d05e0, FB, f.Int16,      "burner_starts_since_service"),
+    M(0x053d05e1, FB, f.Int8,       "service_interval_months"),
+    M(0x053d05e2, FB, f.Int8,       "months_since_service"),
+    *[M(0x053d06d3 + i, FB, f.DateTime, f"error_history_{i + 1}_time") for i in range(10)],
+    *[M(0x053d0814 + i, FB, f.ErrorCode, f"error_history_{i + 1}") for i in range(10)],
     M(0x053d09a3, FB, f.Enable,     "hw_pump"),
     M(0x053d09a5, FB, f.Enable,     "hc1_pump"),
     M(0x053d0a73, FB, f.CoolingCircuit, "cc1_enabled"), # cooling circuit

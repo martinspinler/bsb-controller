@@ -378,6 +378,13 @@ class Date(Field):
         return []
 
 
+class DateTime(Field):
+    """ Read-only value with the null flag """
+    @classmethod
+    def dec(cls, data: list[int]) -> str:
+        return Date.dec([0, *data])
+
+
 @dataclass
 class Error(Field):
     """ Error code + subcode; for the maintenance message (105) the subcode holds the maintenance code """
@@ -440,6 +447,14 @@ class Error(Field):
     @classmethod
     def dec(cls, data: list[int]) -> "Error":
         return cls(data[0], data[1])
+
+
+class ErrorCode(Field):
+    """ Error code in the error history """
+    @classmethod
+    def dec(cls, data: list[int]) -> str:
+        code = int.from_bytes(bytes(data), "big")
+        return f"{code}: {translate(Error.texts.get(code, 'Unknown error'))}" if code else "none"
 
 
 @dataclass
