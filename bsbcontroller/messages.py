@@ -30,8 +30,8 @@ messages = [
     M(0x2e000211, NN, f.HCStat,     "hc2_status"),
     M(0x2f000211, NN, f.HCStat,     "hc3_status"),
     M(0x2d3d0211, NN, f.HCStat,     "hc1_status_qa"),
-    M(0x2e3e0211, QI, f.HCStat,     "hc2_status_qa"),
-    M(0x2f3f0211, NN, f.HCStat,     "hc3_status_qa"),
+    M(0x2e3d0211, NN, f.HCStat,     "hc2_status_qa"),
+    M(0x2f3d0211, NN, f.HCStat,     "hc3_status_qa"),
     M(0x31000212, NN, f.HWater,     "hot_water_status"), # This is for INF. For QUR and ANS is used 0x313d0212
     M(0x313d0212, NN, f.HWater,     "hot_water_status_qa"),
     M(0x05000213, NN, f.StatB,      "status_burner"),
@@ -111,7 +111,7 @@ messages = [
     M(0x053d0f8e, FB, f.Float10,    "hot_water_flow"), # l/min
     M(0x053d1071, FB, f.Temp,       "primary_temp"), # FIXME
     M(0x2d3d1125, FB, f.Temp,       "room1_temp_req"),
-    M(0x2e3e1125, FB, f.Temp,       "room2_temp_req"),
+    M(0x2e3d1125, FB, f.Temp,       "room2_temp_req"),
     #M(0x053d1771 |00 00 00 27 75| Switch to RoomThermo 2
     M(0x053d1289, FB, f.Enable,     "hc1_continuous_pump_operation"),
     M(0x053d1a7a, FB, f.Int32,      "gas_consumption_heating"),

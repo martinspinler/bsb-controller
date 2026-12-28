@@ -2,7 +2,7 @@ from typing import Any
 
 import pytest
 
-from bsbcontroller.messages import messages, messages_by_id
+from bsbcontroller.messages import messages, messages_by_id, messages_by_name
 from bsbcontroller.telegram import Command, CrcError, Telegram
 from bsbcontroller.telegram.fields import Enable, HWaterMode, Temp
 
@@ -60,3 +60,11 @@ def test_corrupted_telegram() -> None:
     raw[5] ^= 0x01
     with pytest.raises(CrcError):
         Telegram.from_raw(bytes(raw), messages_by_id)
+
+
+@pytest.mark.parametrize("name, param", [
+    ("room2_temp_req", 0x2e3d1125),
+    ("hc2_status_qa", 0x2e3d0211),
+])
+def test_ids_of_other_circuits(name: str, param: int) -> None:
+    assert messages_by_name[name].param == param
