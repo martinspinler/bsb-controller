@@ -37,13 +37,15 @@ class MqttBsbClient(threading.Thread):
 
         self._config = config
         self.translations = self._config.get("rename", {})
+        self._requests_by_topic = {v: k for k, v in self.translations.items()}
         self.enabled_requests = self._config.get("allow_set", [])
 
     def start(self) -> None:
         while True:
             try:
-                addr = self._config.get("addr", "127.0.0.1")
-                port = self._config.get("port", 1883)
+                connection = self._config.get("connection", {})
+                addr = connection.get("addr", "127.0.0.1")
+                port = connection.get("port", 1883)
                 self._client.connect(addr, port, 60)
             except ConnectionRefusedError:
                 time.sleep(5)
@@ -76,7 +78,7 @@ class MqttBsbClient(threading.Thread):
 
         if topic.startswith(f"{self._prefix}/") and topic.endswith("/set"):
             request = topic.removeprefix(f"{self._prefix}/").removesuffix("/set")
-            request = self.translations.get(request, request)
+            request = self._requests_by_topic.get(request, request)
 
             if request in self.enabled_requests:
                 val = msg.payload.decode()

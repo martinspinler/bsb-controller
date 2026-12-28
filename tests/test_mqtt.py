@@ -1,0 +1,47 @@
+from typing import Any
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+import pytest
+
+from bsbcontroller.mqtt.client import MqttBsbClient
+
+
+@pytest.fixture
+def client(monkeypatch: pytest.MonkeyPatch) -> MqttBsbClient:
+    monkeypatch.setattr("bsbcontroller.mqtt.client.mqtt_client.Client", MagicMock())
+    config = {
+        "connection": {"addr": "10.1.2.3", "port": 1884},
+        "allow_set": ["room1_temp_req", "hc2_enabled"],
+        "rename": {"room1_temp_req": "living_room", "outer_temp": "outside"},
+    }
+    return MqttBsbClient(MagicMock(callbacks=[], loggers=[]), config)
+
+
+def receive(client: Any, topic: str, payload: bytes) -> None:
+    client._on_message(None, None, SimpleNamespace(topic=topic, payload=payload))
+
+
+def test_broker_address(client: Any) -> None:
+    client.start()
+    assert client._client.connect.call_args.args[:2] == ("10.1.2.3", 1884)
+
+
+def test_set_renamed(client: Any) -> None:
+    receive(client, "home/boiler/living_room/set", b"21.5")
+    client._bsb.set_value.assert_called_once_with("room1_temp_req", 21.5)
+
+
+def test_set_not_renamed(client: Any) -> None:
+    receive(client, "home/boiler/hc2_enabled/set", b"true")
+    client._bsb.set_value.assert_called_once_with("hc2_enabled", True)
+
+
+def test_set_not_allowed(client: Any) -> None:
+    receive(client, "home/boiler/outside/set", b"1")
+    client._bsb.set_value.assert_not_called()
+
+
+def test_failed_set_does_not_stop_client(client: Any) -> None:
+    client._bsb.set_value.side_effect = ValueError
+    receive(client, "home/boiler/hc2_enabled/set", b"nonsense")
