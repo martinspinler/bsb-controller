@@ -56,10 +56,12 @@ class Enum(Field):
 
     @classmethod
     def dec(cls, data: list[int]) -> Any:
-        ret = cls.values.get(data[cls.offset], cls.unknown)
+        raw = data[cls.offset]
+        ret = cls.values.get(raw, cls.unknown)
         if inspect.isclass(ret) and issubclass(ret, Exception):
             raise ret
-        return ret
+        # Keep the raw code visible, so the unknown values can be identified from logs
+        return f"{ret}_0x{raw:02x}" if raw not in cls.values else ret
 
     @classmethod
     def enc(cls, value: Any) -> list[int]:
@@ -76,31 +78,172 @@ class Enable(Enum):
     }
 
 
-class CStatus(Enum): # also for boiler_status
+class CStatus(Enum):
+    """
+    Common status codes, shared by status of heating circuits, hot water, boiler and burner.
+
+    Codes for heat pumps, solar, cooling etc. are omitted.
+    """
     values = {
-        0x00: "disabled",
-        0x10: "modulation", # for burner_state
+        0x00: "disabled", # shown as ---
+        0x01: "safety_limiter_tripped",
+        0x02: "fault",
+        0x03: "limiter_tripped",
+        0x04: "manual_control",
+        0x05: "chimney_sweep_full_load",
+        0x06: "chimney_sweep_partial_load",
+        0x07: "chimney_sweep",
+        0x08: "locked_manual",
+        0x09: "locked_automatic",
+        0x0a: "locked",
+        0x0b: "startup_relief",
+        0x0c: "startup_relief_partial_load",
+        0x0d: "return_limitation",
+        0x0e: "return_limitation_partial_load",
+        0x0f: "released",
+        0x10: "released_partial_load",
         0x11: "finishing", # dobeh # overrun_active
         0x12: "in_operation",
+        0x13: "released",
+        0x14: "minimal_limitation",
+        0x15: "minimal_limitation_partial_load",
+        0x16: "minimal_limitation_active",
+        0x17: "frost_protection_plant",
+        0x18: "frost_protection",
         0x19: "off",
-        0x4b: "charged", # Hot water status r.8009
+        0x1a: "emergency_operation",
+        0x1b: "locked_external",
+        0x33: "no_request",
+        0x38: "overheat_protection",
+        0x3a: "charging_hotwater",
+        0x43: "charging_forced_active",
+        0x44: "charging_partial",
         0x45: "charging_active",
-        0x5d: "charging_forced", # vynucene nabijeni, zadana T
+        0x46: "charged_max_storage_temp",
+        0x47: "charged_max_charging_temp",
+        0x48: "charged_forced_temp",
+        0x49: "charged_req_temp",
+        0x4a: "charged_partially",
+        0x4b: "charged", # Hot water status r.8009
+        0x4c: "cold",
+        0x4f: "discharge_protection",
+        0x50: "charging_time_limitation",
+        0x51: "charging_locked",
+        0x52: "charging_lock_active",
+        0x53: "forced_max_storage_temp",
+        0x54: "forced_max_charging_temp",
+        0x55: "forced_legionella_temp",
+        0x56: "forced_nominal_temp",
+        0x5c: "push_legionella_temp",
+        0x5d: "charging_forced", # Push, zadana T
+        0x5e: "push_active",
+        0x5f: "charging_to_legionella_temp",
         0x60: "charging_to_req_temp", # Nabijeni, jmen. zadana teplota
+        0x61: "charging_to_reduced_temp",
+        0x62: "charged_legionella_temp",
         0x63: "nabito_jmenovita_teplota", # charged_nominal_temp
+        0x64: "charged_reduced_temp",
+        0x65: "room_frost_protection",
+        0x66: "screed_drying",
+        0x67: "limited_boiler_protection",
         0x68: "omezeno_prednost_hw",
-        0x6e: "forced_circulation",
+        0x69: "limited_buffer",
+        0x6a: "heating_limited",
+        0x6b: "forced_draw_buffer",
+        0x6c: "forced_draw_hotwater",
+        0x6d: "forced_draw_source",
+        0x6e: "forced_draw",
+        0x6f: "optimized_start_boost",
+        0x70: "optimized_start",
+        0x71: "boost_heating",
         0x72: "heat_comfort", # on_heating_mode! (Prelozeno jako Rezim vytapeni komfort)
+        0x73: "optimized_stop",
         0x74: "heat_reduced", # reduced_heating_mode, Tlumeny provoz vytapeni
+        0x75: "flow_frost_protection",
+        0x76: "summer_operation",
+        0x77: "daily_eco",
         0x78: "setback_reduced", # pokles redukovan
+        0x79: "setback_frost_protection",
         0x7a: "room_temp_limitation",
-        0xa6: "HC", # in operation for CH
+        0x7b: "safety_limiter_test",
+        0x7c: "charging_limited",
+        0x89: "heating",
+        0x8d: "boiler_frost_protection",
+        0xa2: "heating_off",
+        # In operation: the boiler works for the given consumer, but the burner may be off
+        # (before ignition, pauses at partial load), see StatB for the burner state
+        0xa6: "HC",
         0xa7: "partial HC",
-        0xa8: "hotwater", # TODO: CHECK
-        0xa9: "hotwater2", # TODO: CHECK
-        0xae: "finishing hotwater", # TODO: CHECK
+        0xa8: "hotwater",
+        0xa9: "partial hotwater",
+        0xaa: "HC + hotwater",
+        0xab: "partial HC + hotwater",
+        # Released: the operation is requested / allowed
+        0xad: "release HC + hotwater",
+        0xae: "release hotwater",
         0xaf: "release HC",
+        0xb0: "locked_outdoor_temp",
+        0xc6: "locked_eco",
+        0xc7: "hotwater_draw",
+        0xc8: "ready",
+        0xc9: "standby_charging",
+        0xcb: "full_charging",
+        0xd3: "fault_position",
+        0xd4: "start_prevention",
+        0xd5: "shutdown",
+        0xd6: "safety_time",
+        0xd7: "startup",
         0xd8: "off_stby",
+        0xd9: "home_run",
+        0xda: "prepurge",
+        0xdb: "postpurge",
+        0xdc: "controller_stop",
+        0xdf: "frost_protection_instant_heater",
+        0xe0: "ignition",
+        0xe1: "settling_time",
+        0xe2: "exotic_gas",
+        0xe3: "drift_test",
+        0xe4: "special_operation",
+        0xe5: "adjustment",
+        0xe7: "drift_test_manual",
+        0xe8: "flue_temp_shutdown",
+        0xe9: "flue_temp_power_limitation",
+        0xea: "flue_temp_too_high",
+        0xeb: "water_pressure_low",
+        0xf5: "safety_limiter_power_limitation",
+        0xf8: "pump_continuous",
+        0xfd: "low_flow",
+    }
+
+
+class BurnerPhase(Enum):
+    """ Phase number of the burner control (line 8390), these are not the common status codes """
+    values = {
+        **{i: f"phase_{i}" for i in range(0x01, 0x19)},
+        0x03: "TNN",
+        0x04: "STY",
+        0x0d: "TSA",
+        0x10: "modulation",
+    }
+
+
+class SithermPhase(Enum):
+    values = {
+        0x00: "locked",
+        0x01: "stepper_test",
+        0x02: "drift_test_manual_start",
+        0x03: "standby",
+        0x04: "initialization",
+        0x05: "ignition",
+        0x06: "cold_start_detection",
+        0x07: "pre_control",
+        0x08: "stabilization",
+        0x09: "control",
+        0x0a: "exotic_gas",
+        0x0b: "drift_test_active",
+        0x0c: "drift_test_due",
+        0x0d: "drift_test_overdue",
+        0x12: "ada_interval_due",
     }
 
 

@@ -100,11 +100,11 @@ messages = [
     M(0x223d0a88, FB, f.Temp,       "hc2_zadana_teplota_nabehu_prostoroveho_termostatu"),
     *[M(0x053d0a8c + i, NN, f.Schedule, "hc1_time_prog_{0}".format(i2d[i])) for i in range(7)],
     *[M(0x053d0aa0 + i, NN, f.Schedule, "hot_water_time_prog_{0}".format(i2d[i])) for i in range(7)],
-    M(0x093d0dfd, FB, f.CStatus,    "burner_current_phase"), # [0x10] = modulace, 4=STY, 2=TLO?
+    M(0x093d0dfd, FB, f.BurnerPhase,"burner_current_phase"),
     M(0x093d0e00, FB, f.Pct2,       "fan_modulation_pct"),
     M(0x093d0e16, FB, f.Int16,      "burner_ionisation_current"), # Vydel 100 a mas hodnotu v uA
     M(0x093d0e69, FB, f.Int16,      "fan_rpm"),
-    M(0x093d0f62, FB, None,         "sitherm_operating_phase"), # 03=Standby 07: nadrazena regulace, 08 stabilizace 12 ADA 1 interval uplynul
+    M(0x093d0f62, FB, f.SithermPhase,"sitherm_operating_phase"),
     M(0x053d0f66, FB, f.CStatus,    "burner_state"),
     M(0x053d0f8e, NN, None,         "hot_water_flow"),
     M(0x053d1071, FB, f.Temp,       "primary_temp"), # FIXME
@@ -115,7 +115,7 @@ messages = [
     M(0x053d1a7a, FB, f.Int32,      "gas_consumption_heating"),
     M(0x053d1a7b, FB, f.Int32,      "gas_consumption_hot_water"),
     M(0x053d1a7c, FB, f.Int32,      "gas_consumption"),
-    M(0x053d1ac1, FB, None,         "sitherm_pro_state"), # 00 = off, 0x12: v provozu
+    M(0x053d1ac1, FB, f.CStatus,    "sitherm_pro_state"),
     M(0x053d1ac2, FB, None,         "SithermPro_state"), # data[1] is common status value
     M(0x053d2feb, FB, f.Int32,      "hc_op_time"),
     M(0x053d2fec, FB, f.Int32,      "hot_water_op_time"),
