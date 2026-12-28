@@ -1,6 +1,7 @@
 import argparse
 from .server import run
 from .messages import messages_by_name
+from .config import parse_requests
 
 from schema import Schema, Or, Optional
 import yaml
@@ -45,7 +46,7 @@ with open(args.config) as f:
     config = yaml.safe_load(f)
 config_schema.validate(config)
 
-requests = {(list(k.keys())[0] if isinstance(k, dict) else k): (list(k.values())[0] if isinstance(k, dict) else None) for k in config['requests']}
+requests = parse_requests(config['requests'])
 monitored_messages = {messages_by_name[k]: v for k, v in requests.items()}
 
 run(config, monitored_messages)
