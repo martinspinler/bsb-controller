@@ -91,7 +91,9 @@ and Czech error texts. Topics, IDs and published values aren't affected.
 
 ## HTTP/JSON interface
 
-The debug web server is enabled by default (runs on port 8008).
+The debug web server is enabled by default and is available only from the local machine (`127.0.0.1:8008`).
+Use `addr` and `port` in the `http` section of the config to change it, e.g. `addr: 0.0.0.0` for access from network.
+There is no authentication: everyone with access can change all settings of the boiler.
 
 HTTP GET request with empty query string outputs last messages in JSON.
 The list of all items is available at `http://bsb-host:8008/list`.

@@ -12,6 +12,10 @@ config_schema = Schema(
         'bsbport': str,
         Optional('timezone'): And(str, lambda name: ZoneInfo(name) is not None),
         Optional('locale'): Or(*locales.keys()),
+        Optional('http'): {
+            Optional('addr'): str,
+            Optional('port'): int,
+        },
         Optional('mqtt'): {
             'connection': {
                 'addr': str,

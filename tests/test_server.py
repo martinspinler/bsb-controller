@@ -1,3 +1,4 @@
+from typing import Any
 from unittest.mock import MagicMock
 from zoneinfo import ZoneInfo
 import datetime
@@ -65,3 +66,19 @@ def test_kernel_clock_state() -> None:
         assert is_clock_synchronized() in [True, False]
     except OSError:
         pytest.skip("adjtimex is not permitted here")
+
+
+@pytest.mark.parametrize("config, address", [
+    ({}, ("127.0.0.1", 8008)),
+    ({"http": {"addr": "0.0.0.0"}}, ("0.0.0.0", 8008)),
+    ({"http": {"port": 8080}}, ("127.0.0.1", 8080)),
+])
+def test_http_address(monkeypatch: pytest.MonkeyPatch, config: dict[str, Any], address: tuple[str, int]) -> None:
+    http = MagicMock()
+    monkeypatch.setattr("bsbcontroller.http.logger.MyHTTPServer", http)
+    monkeypatch.setattr(server, "Bsb", lambda port: MagicMock(loggers=[]))
+    monkeypatch.setattr(server, "is_clock_synchronized", lambda: True)
+    monkeypatch.setattr(server.time, "sleep", MagicMock(side_effect=KeyboardInterrupt))
+    with pytest.raises(KeyboardInterrupt):
+        server.run({"bsbport": "TEST"} | config, {})
+    assert http.call_args.args[1] == address

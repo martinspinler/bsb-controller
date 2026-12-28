@@ -133,7 +133,7 @@ def run(config: Any, monitored_msgs: dict[Message, int | None]) -> None:
     bsb.set_monitored(monitored_msgs)
 
     bsb.loggers.append(MyBsbHandler(bsb).bsb_log_handler)
-    log = ThreadHttpLogServer(MyLogger(bsb))
+    log = ThreadHttpLogServer(MyLogger(bsb), **config.get("http", {}))
 
     bsb.start()
 

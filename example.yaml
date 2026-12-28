@@ -4,6 +4,12 @@ bsbport: /dev/ttyAMA3
 # The clock is set every hour, but only when the system clock is synchronized by NTP.
 timezone: Europe/Prague
 
+# Debug interface without any authentication, everyone with access can change all settings of the boiler!
+# Use address 0.0.0.0 to make it available from network.
+http:
+  addr: 127.0.0.1
+  port: 8008
+
 requests:
   - boiler_temp: 60
   - room1_temp: 600

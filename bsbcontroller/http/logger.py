@@ -105,7 +105,7 @@ class HttpLogHandler(MyBaseHTTPRequestHandler):
 
 
 class ThreadHttpLogServer(threading.Thread):
-    def __init__(self, logger: "MyLogger", addr: str = '', port: int = 8008) -> None:
+    def __init__(self, logger: "MyLogger", addr: str = '127.0.0.1', port: int = 8008) -> None:
         threading.Thread.__init__(self)
 
         self.logger = logger
