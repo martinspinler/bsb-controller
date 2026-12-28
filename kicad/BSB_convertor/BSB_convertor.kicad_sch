@@ -1464,10 +1464,6 @@
 		(color 0 0 0 0)
 		(uuid "e0914868-72f9-4f36-b1ff-fa1e44ef4acf")
 	)
-	(no_connect
-		(at 224.79 240.03)
-		(uuid "16a38ec9-9dee-455c-be2c-0f5f490bd4dc")
-	)
 	(wire
 		(pts
 			(xy 95.25 104.14) (xy 101.6 104.14)
@@ -1799,12 +1795,12 @@
 		(uuid "f7902bff-8567-482b-81e1-b3f9830d9e97")
 	)
 	(label "GND"
-		(at 166.37 95.25 0)
+		(at 170.18 95.25 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "46e784bb-6a48-4f68-bb1a-d8b764a44a5a")
 	)
@@ -1819,7 +1815,7 @@
 		(uuid "4af21488-8990-468b-a665-8df8d1be838a")
 	)
 	(label "BSB_GND"
-		(at 95.25 106.68 0)
+		(at 95.25 104.14 0)
 		(effects
 			(font
 				(size 1.27 1.27)
